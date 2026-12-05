@@ -2,7 +2,7 @@ package dev.rinchan.waystonesitemcost.mixin.client;
 
 import dev.rinchan.waystonesitemcost.MixinGuard;
 import dev.rinchan.waystonesitemcost.minecraft.PaymentTooltipHelper;
-import dev.rinchan.waystonesitemcost.payment.ItemPayment;
+import dev.rinchan.waystonesitemcost.payment.ClientPaymentPreviewCache;
 import java.util.List;
 import net.blay09.mods.waystones.requirement.ItemRequirement;
 import net.minecraft.network.chat.Component;
@@ -19,8 +19,7 @@ public abstract class ItemRequirementTooltipMixin {
         try {
             var self = (ItemRequirement) (Object) this;
             if (self.isEmpty() || player == null) return;
-            var payment = new ItemPayment(player);
-            payment.charge(self.getItemStack(), self.getCount());
+            var payment = ClientPaymentPreviewCache.previewSingle(player, self.getItemStack(), self.getCount());
             PaymentTooltipHelper.appendPreviewLines(payment, tooltip);
         } catch (Throwable t) {
             MixinGuard.logOnce("ItemRequirement.appendHoverText", t);

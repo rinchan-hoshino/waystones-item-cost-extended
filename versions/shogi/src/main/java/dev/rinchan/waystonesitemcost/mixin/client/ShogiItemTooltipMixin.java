@@ -2,6 +2,7 @@ package dev.rinchan.waystonesitemcost.mixin.client;
 
 import dev.rinchan.waystonesitemcost.MixinGuard;
 import dev.rinchan.waystonesitemcost.minecraft.PaymentTooltipHelper;
+import dev.rinchan.waystonesitemcost.payment.ClientPaymentPreviewCache;
 import dev.rinchan.waystonesitemcost.payment.ItemPayment;
 import java.util.List;
 import java.util.function.Predicate;
@@ -21,11 +22,12 @@ public abstract class ShogiItemTooltipMixin {
     private void itemCostExtended$appendTooltip(Player player, ItemCostInformation info, List<Component> tooltip, CallbackInfo ci) {
         try {
             if (player == null || info == null || info.required() <= 0) return;
-            var payment = new ItemPayment(player);
+            ItemPayment payment;
             if (info.item().size() == 1) {
                 var currency = new ItemStack(info.item().stream().findFirst().orElseThrow().value());
-                payment.charge(currency, info.required());
+                payment = ClientPaymentPreviewCache.previewSingle(player, currency, info.required());
             } else {
+                payment = ClientPaymentPreviewCache.createClientPreview(player);
                 Predicate<ItemStack> matcher = stack -> stack.is(info.item());
                 payment.charge(matcher, info.required());
             }

@@ -3,6 +3,7 @@ package dev.rinchan.waystonesitemcost.mixin;
 import com.mojang.datafixers.util.Either;
 import dev.rinchan.waystonesitemcost.MixinGuard;
 import dev.rinchan.waystonesitemcost.minecraft.PaymentTooltipHelper;
+import dev.rinchan.waystonesitemcost.payment.ClientPaymentPreviewCache;
 import dev.rinchan.waystonesitemcost.payment.ItemPayment;
 import dev.rinchan.waystonesitemcost.payment.PaymentStatus;
 import java.util.function.Predicate;
@@ -34,8 +35,9 @@ public abstract class ItemCostMixin {
             var cost = (ItemCost) (Object) this;
             int requested = cost.count().apply(context).mapLeft(Coercion.NON_NEGATIVE_INT).orThrow();
             var player = context.requirePlayer();
+            boolean clientSide = player.level().isClientSide();
             var information = context.statefulAggregate(ITEM_COST_EXTENDED_PAYMENT,
-                () -> new ItemPayment(player), payment -> {
+                () -> clientSide ? ClientPaymentPreviewCache.createClientPreview(player) : new ItemPayment(player), payment -> {
                     int available;
                     boolean paid;
                     if (cost.item().size() == 1) {
@@ -53,7 +55,7 @@ public abstract class ItemCostMixin {
                     var result = new ItemCostInformation(cost.item(), available, requested);
                     return paid ? Either.<ItemCostInformation, Object>left(result) : Either.<ItemCostInformation, Object>right(result);
                 });
-            if (information.left().isPresent()) {
+            if (!clientSide && information.left().isPresent()) {
                 context.consume(ITEM_COST_EXTENDED_PAYMENT, payment -> {
                     if (!payment.commit()) throw new IllegalStateException("Inventory changed during item payment");
                 });

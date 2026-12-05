@@ -34,7 +34,7 @@ public abstract class LegacyWaystoneButtonMixin {
             if (costs.isEmpty()) return;
 
             var self = (WaystoneButton) (Object) this;
-            var preview = LegacyTeleportHandler.preview(player, waystone);
+            var preview = LegacyTeleportHandler.preview(player, costs);
             boolean canPay = preview.status() == PaymentStatus.SUCCESS;
 
             // Render compact item icon + count on the right side of the button

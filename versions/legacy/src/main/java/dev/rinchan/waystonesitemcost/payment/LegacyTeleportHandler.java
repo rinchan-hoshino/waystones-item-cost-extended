@@ -53,13 +53,15 @@ public final class LegacyTeleportHandler {
     }
 
     public static ItemPayment preview(Player player, IWaystone target) {
-        var payment = new ItemPayment(player);
-        for (var cost : resolveCosts(player, target)) {
-            if (!payment.charge(cost.item(), cost.count())) {
-                break;
-            }
+        return preview(player, resolveCosts(player, target));
+    }
+
+    public static ItemPayment preview(Player player, List<ResolvedCost> costs) {
+        var batch = new ArrayList<ClientPaymentPreviewCache.ItemCost>(costs.size());
+        for (var cost : costs) {
+            batch.add(new ClientPaymentPreviewCache.ItemCost(cost.item(), cost.count()));
         }
-        return payment;
+        return ClientPaymentPreviewCache.previewBatch(player, batch);
     }
 
     private static void onPreTeleport(WaystoneTeleportEvent.Pre event) {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.5
+
+- **Waystones Warp Menu FPS Drop Fix (Large Modpacks)**:
+  - **O(1) Weak-Identity Recipe Graph & Denomination Cache (`CraftingDenominations`)**: Cached the reversible crafting graph and resolved denomination maps per immutable recipe snapshot using weak-identity keys (`ReferenceQueue`-cleaned `ConcurrentHashMap` + volatile fast path), eliminating repeated full-table `HashSet`/graph rebuilds and `BigInteger` BFS on every frame in 5,000+ recipe modpacks with zero memory leak on `/reload`.
+  - **Client-Only Per-Tick UI Preview Cache (`ClientPaymentPreviewCache` / `TickPreviewCache`)**: Cached client-side `canAfford` and hover tooltip preview calculations per `(player, tickCount, inventoryFingerprint, recipesIdentity)` across `1.20.1` (`legacy`), `1.21.1` (`requirement`), and `26.x` (`shogi`), reusing a single per-tick Shulker Box / Bundle decode and skipping unused `before` and `insertAttempt` full-inventory deep copies. Server-side `consume` / `rollback` / `commit` paths remain 100% live and uncached.
+
 ## 2.1.4
 
 - **Multi-Chunk Airship Cold-Start Wakeup (`1.21.1` & `26.x`)**: Extended `SableHeaderStreamVisitor` to stream top-level `uuid` and `world_bounds` (`minX..maxZ`) without allocating `plot.chunks`, and added full-bounding-box `BLOCK_TICKING` chunk tickets (`worldChunkBounds()` + `.slvlr` `holdingChunk`) during `WaystoneTeleportEvent.Prepare` so large multi-chunk airships wake reliably from cold storage.

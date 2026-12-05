@@ -1,10 +1,10 @@
-# Feature Map — Waystones Item Cost Extended 2.1.4
+# Feature Map — Waystones Item Cost Extended 2.1.5
 
 ## 1. Module & Package Architecture (`dev.rinchan.waystonesitemcost`)
 
 | Layer | Directory | Responsibility |
 |---|---|---|
-| Pure Payment Engine | `common/.../payment/` | `DenominatedPayment`, `CraftingDenominations`, `ChangeSlotPlanner`, `PaymentStatus`, `ItemPayment`, `CurrencyPayment` |
+| Pure Payment Engine | `common/.../payment/` | `DenominatedPayment`, `CraftingDenominations` (weak-identity per-recipe-snapshot graph & denomination cache), `ChangeSlotPlanner`, `PaymentStatus`, `ItemPayment`, `CurrencyPayment`, `TickPreviewCache`, `ClientPaymentPreviewCache` |
 | Physics Sub-World Resolver | `common/.../physics/` | `PhysicsPosCore` (pure distance/fallback kernel), `PhysicsModBridge` (zero-dep Sable & VS2 `MethodHandle` bridge), `PhysicsPosResolver` |
 | Configuration | `common/.../config/` | `SimpleToml`, `LegacyCostEntry`, `PaymentConfig` (TOML + hot-save), `WaystonesRuleDetector` |
 | Minecraft Helpers | `common/.../minecraft/` | `RecipeCurrencies`, `PaymentTooltipHelper`, `MixinGuard` |

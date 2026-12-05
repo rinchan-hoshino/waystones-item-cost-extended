@@ -33,18 +33,36 @@ public final class RequirementPayment {
     }
 
     public ItemPayment previewItems(Player player) {
-        var payment = new ItemPayment(player);
+        var costs = new ArrayList<ClientPaymentPreviewCache.ItemCost>();
         for (var requirement : requirements) {
             if (requirement instanceof ItemRequirement item && !item.isEmpty()) {
-                if (!payment.charge(item.getItemStack(), item.getCount())) {
-                    break;
-                }
+                costs.add(new ClientPaymentPreviewCache.ItemCost(item.getItemStack(), item.getCount()));
             }
         }
-        return payment;
+        return ClientPaymentPreviewCache.previewBatch(player, costs);
     }
 
     public boolean canAfford(Player player) {
+        if (!hasItemRequirements()) {
+            for (var requirement : requirements) {
+                if (!requirement.canAfford(player)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        if (player.level().isClientSide()) {
+            var preview = previewItems(player);
+            if (preview.status() != PaymentStatus.SUCCESS) {
+                return false;
+            }
+            for (var requirement : requirements) {
+                if (!(requirement instanceof ItemRequirement) && !requirement.canAfford(player)) {
+                    return false;
+                }
+            }
+            return true;
+        }
         var payment = new ItemPayment(player);
         for (var requirement : requirements) {
             boolean affordable = requirement instanceof ItemRequirement item

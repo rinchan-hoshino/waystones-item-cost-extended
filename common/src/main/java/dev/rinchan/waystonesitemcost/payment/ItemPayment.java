@@ -21,6 +21,9 @@ public final class ItemPayment {
     private static final int MAIN_INVENTORY_SIZE = ChangeSlotPlanner.MAIN_INVENTORY_SIZE;
 
     private final Player player;
+    private final boolean previewOnly;
+    private final List<ItemStack>[] preScannedNested;
+    private boolean nestedDirty;
     private final List<ItemStack> before = new ArrayList<>();
     private final List<ItemStack> after = new ArrayList<>();
     private final List<CraftingDenominations.Recipe> recipes;
@@ -37,14 +40,35 @@ public final class ItemPayment {
     private final Map<String, ItemStack> changeTotals = new LinkedHashMap<>();
 
     public ItemPayment(Player player) {
+        this(player, false, null);
+    }
+
+    static ItemPayment previewOnly(Player player, List<ItemStack>[] preScannedNested) {
+        return new ItemPayment(player, true, preScannedNested);
+    }
+
+    private ItemPayment(Player player, boolean previewOnly, List<ItemStack>[] preScannedNested) {
         this.player = player;
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            var stack = player.getInventory().getItem(slot);
-            before.add(stack.copy());
+        this.previewOnly = previewOnly;
+        this.preScannedNested = preScannedNested;
+        var inv = player.getInventory();
+        int size = inv.getContainerSize();
+        for (int slot = 0; slot < size; slot++) {
+            var stack = inv.getItem(slot);
+            if (!previewOnly) {
+                before.add(stack.copy());
+            }
             after.add(stack.copy());
         }
         recipes = RecipeCurrencies.recipes(player);
         currencyPayment = OptionalCurrencies.open(player, after);
+    }
+
+    private List<ItemStack> readNested(int slot, ItemStack stack) {
+        if (preScannedNested != null && !nestedDirty && slot < preScannedNested.length) {
+            return preScannedNested[slot];
+        }
+        return RecipeAccess.readNestedItems(stack);
     }
 
     public PaymentStatus status() {
@@ -133,7 +157,7 @@ public final class ItemPayment {
                 sources.add(new StackSource(slot, -1, stack, units, false));
             }
             if (searchNested && (slot < MAIN_INVENTORY_SIZE || slot == 40)) {
-                var nestedItems = RecipeAccess.readNestedItems(stack);
+                var nestedItems = readNested(slot, stack);
                 if (nestedItems != null && !nestedItems.isEmpty()) {
                     for (int ni = 0; ni < nestedItems.size(); ni++) {
                         var child = nestedItems.get(ni);
@@ -178,7 +202,7 @@ public final class ItemPayment {
             if (src.isNested()) {
                 stepNested = true;
                 var list = modifiedNested.computeIfAbsent(src.topSlot(), slot -> {
-                    var read = RecipeAccess.readNestedItems(planned.get(slot));
+                    var read = readNested(slot, planned.get(slot));
                     var copy = new ArrayList<ItemStack>(read != null ? read.size() : 0);
                     if (read != null) {
                         for (var item : read) copy.add(item.copy());
@@ -216,9 +240,7 @@ public final class ItemPayment {
         }
 
         // Check if all change fits into ordinary slots 0..35; if not, compute exact missing slots
-        var insertAttempt = new ArrayList<ItemStack>(planned.size());
-        for (var s : planned) insertAttempt.add(s.copy());
-        int missingSlots = insertAndCountMissingSlots(insertAttempt, changeStacks);
+        int missingSlots = changeStacks.isEmpty() ? 0 : insertAndCountMissingSlots(planned, changeStacks);
         if (missingSlots > 0) {
             status = PaymentStatus.INVENTORY_FULL_FOR_CHANGE;
             slotsNeededForChange = Math.max(slotsNeededForChange, missingSlots);
@@ -226,8 +248,11 @@ public final class ItemPayment {
         }
 
         after.clear();
-        after.addAll(insertAttempt);
-        if (stepNested) usedNestedContainer = true;
+        after.addAll(planned);
+        if (stepNested) {
+            usedNestedContainer = true;
+            nestedDirty = true;
+        }
         if (stepConversion) usedConversion = true;
         for (var c : stepConsumed) recordAmount(consumedTotals, c, c.getCount());
         for (var ch : changeStacks) recordAmount(changeTotals, ch, ch.getCount());
@@ -261,7 +286,7 @@ public final class ItemPayment {
                 total = Math.min(cap, total + (long) stack.getCount() * value);
             }
             if (searchNested && (slot < MAIN_INVENTORY_SIZE || slot == 40)) {
-                var nested = RecipeAccess.readNestedItems(stack);
+                var nested = readNested(slot, stack);
                 if (nested != null) {
                     for (var child : nested) {
                         if (child.isEmpty()) continue;
@@ -284,7 +309,7 @@ public final class ItemPayment {
             if (stack.isEmpty()) continue;
             if (matcher.test(stack)) total += stack.getCount();
             if (searchNested && (slot < MAIN_INVENTORY_SIZE || slot == 40)) {
-                var nested = RecipeAccess.readNestedItems(stack);
+                var nested = readNested(slot, stack);
                 if (nested != null) {
                     for (var child : nested) {
                         if (!child.isEmpty() && matcher.test(child)) total += child.getCount();
@@ -319,7 +344,7 @@ public final class ItemPayment {
             for (int slot = 0; slot < after.size() && remaining > 0; slot++) {
                 if (slot >= MAIN_INVENTORY_SIZE && slot != 40) continue;
                 var container = after.get(slot);
-                var nested = RecipeAccess.readNestedItems(container);
+                var nested = readNested(slot, container);
                 if (nested == null || nested.isEmpty()) continue;
                 boolean modified = false;
                 var copy = new ArrayList<ItemStack>(nested.size());
@@ -337,6 +362,7 @@ public final class ItemPayment {
                 }
                 if (modified) {
                     RecipeAccess.writeNestedItems(container, copy);
+                    nestedDirty = true;
                 }
             }
         }
@@ -377,7 +403,7 @@ public final class ItemPayment {
     }
 
     public boolean commit() {
-        if (committed || !matches(before) || !currencyPayment.matches(true)) return false;
+        if (previewOnly || committed || !matches(before) || !currencyPayment.matches(true)) return false;
         write(after);
         currencyPayment.write(false);
         committed = true;
@@ -385,7 +411,7 @@ public final class ItemPayment {
     }
 
     public boolean rollback() {
-        if (!committed || !matches(after) || !currencyPayment.matches(false)) return false;
+        if (previewOnly || !committed || !matches(after) || !currencyPayment.matches(false)) return false;
         write(before);
         currencyPayment.write(true);
         committed = false;
