@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<title>Waystones Item Cost</title>
+<defs>
+<clipPath id="c1"><polygon points="87.3,308.5 239.5,384.6 239.5,418.7 87.3,342.6"/></clipPath>
+<clipPath id="c2"><polygon points="391.6,308.5 239.5,384.6 239.5,418.7 391.6,342.6"/></clipPath>
+<clipPath id="c3"><polygon points="122.8,287.2 239.5,345.6 239.5,366.9 122.8,308.5"/></clipPath>
+<clipPath id="c4"><polygon points="356.1,287.2 239.5,345.6 239.5,366.9 356.1,308.5"/></clipPath>
+<clipPath id="c5"><polygon points="153.3,135.3 239.5,178.4 239.5,330.4 153.3,287.2"/></clipPath>
+<clipPath id="c6"><polygon points="325.7,135.3 239.5,178.4 239.5,330.4 325.7,287.2"/></clipPath>
+</defs>
+<g>
+<g fill="#1E2329" stroke="#1E2329" stroke-width="18" stroke-linejoin="round" fill-rule="evenodd">
+<path d="M239.5,232.5 L391.6,308.5 L239.5,384.6 L87.3,308.5Z"/>
+<path d="M87.3,308.5 L239.5,384.6 L239.5,418.7 L87.3,342.6Z"/>
+<path d="M391.6,308.5 L239.5,384.6 L239.5,418.7 L391.6,342.6Z"/>
+<path d="M239.5,228.9 L356.1,287.2 L239.5,345.6 L122.8,287.2Z"/>
+<path d="M122.8,287.2 L239.5,345.6 L239.5,366.9 L122.8,308.5Z"/>
+<path d="M356.1,287.2 L239.5,345.6 L239.5,366.9 L356.1,308.5Z"/>
+<path d="M239.5,92.2 L325.7,135.3 L239.5,178.4 L153.3,135.3Z"/>
+<path d="M153.3,135.3 L239.5,178.4 L239.5,330.4 L153.3,287.2Z"/>
+<path d="M325.7,135.3 L239.5,178.4 L239.5,330.4 L325.7,287.2Z"/>
+<path d="M239.5,53.6 L346.0,106.9 L239.5,160.1 L133.0,106.9Z"/>
+<path d="M133.0,106.9 L239.5,160.1 L239.5,188.5 L133.0,135.3Z"/>
+<path d="M346.0,106.9 L239.5,160.1 L239.5,188.5 L346.0,135.3Z"/>
+<path d="M239.5,51.2 L305.4,84.2 L239.5,117.1 L173.6,84.2Z"/>
+<path d="M173.6,84.2 L239.5,117.1 L239.5,139.9 L173.6,106.9Z"/>
+<path d="M305.4,84.2 L239.5,117.1 L239.5,139.9 L305.4,106.9Z"/>
+<path d="M171.0,171.1 L221.7,196.5 L221.7,293.1 L171.0,267.7Z"/>
+<path d="M175.5,178.3 L217.3,199.3 L217.3,285.9 L175.5,265.0Z"/>
+<path d="M181.2,187.6 L217.3,205.6 L217.3,285.9 L181.2,267.8Z"/>
+<path d="M308.0,171.1 L257.2,196.5 L257.2,293.1 L308.0,267.7Z"/>
+<path d="M303.5,178.3 L261.7,199.3 L261.7,285.9 L303.5,265.0Z"/>
+<path d="M297.8,187.6 L261.7,205.6 L261.7,285.9 L297.8,267.8Z"/>
+</g>
+<path d="M239.5,232.5 L391.6,308.5 L239.5,384.6 L87.3,308.5Z" fill="#A8B0B8" fill-rule="evenodd"/>
+<path d="M87.3,308.5 L239.5,384.6 L239.5,418.7 L87.3,342.6Z" fill="#78828C" fill-rule="evenodd"/>
+<path d="M391.6,308.5 L239.5,384.6 L239.5,418.7 L391.6,342.6Z" fill="#4B535C" fill-rule="evenodd"/>
+<path d="M239.5,228.9 L356.1,287.2 L239.5,345.6 L122.8,287.2Z" fill="#A8B0B8" fill-rule="evenodd"/>
+<path d="M122.8,287.2 L239.5,345.6 L239.5,366.9 L122.8,308.5Z" fill="#78828C" fill-rule="evenodd"/>
+<path d="M356.1,287.2 L239.5,345.6 L239.5,366.9 L356.1,308.5Z" fill="#4B535C" fill-rule="evenodd"/>
+<path d="M239.5,92.2 L325.7,135.3 L239.5,178.4 L153.3,135.3Z" fill="#A8B0B8" fill-rule="evenodd"/>
+<path d="M153.3,135.3 L239.5,178.4 L239.5,330.4 L153.3,287.2Z" fill="#78828C" fill-rule="evenodd"/>
+<path d="M325.7,135.3 L239.5,178.4 L239.5,330.4 L325.7,287.2Z" fill="#4B535C" fill-rule="evenodd"/>
+<path d="M239.5,53.6 L346.0,106.9 L239.5,160.1 L133.0,106.9Z" fill="#A8B0B8" fill-rule="evenodd"/>
+<path d="M133.0,106.9 L239.5,160.1 L239.5,188.5 L133.0,135.3Z" fill="#78828C" fill-rule="evenodd"/>
+<path d="M346.0,106.9 L239.5,160.1 L239.5,188.5 L346.0,135.3Z" fill="#4B535C" fill-rule="evenodd"/>
+<path d="M239.5,51.2 L305.4,84.2 L239.5,117.1 L173.6,84.2Z" fill="#A8B0B8" fill-rule="evenodd"/>
+<path d="M173.6,84.2 L239.5,117.1 L239.5,139.9 L173.6,106.9Z" fill="#78828C" fill-rule="evenodd"/>
+<path d="M305.4,84.2 L239.5,117.1 L239.5,139.9 L305.4,106.9Z" fill="#4B535C" fill-rule="evenodd"/>
+<path d="M171.0,171.1 L221.7,196.5 L221.7,293.1 L171.0,267.7Z" fill="#2B3036" fill-rule="evenodd"/>
+<path d="M175.5,178.3 L217.3,199.3 L217.3,285.9 L175.5,265.0Z" fill="#3B0F5C" fill-rule="evenodd"/>
+<path d="M181.2,187.6 L217.3,205.6 L217.3,285.9 L181.2,267.8Z" fill="#A855F7" fill-rule="evenodd"/>
+<path d="M308.0,171.1 L257.2,196.5 L257.2,293.1 L308.0,267.7Z" fill="#2A0B43" fill-rule="evenodd"/>
+<path d="M303.5,178.3 L261.7,199.3 L261.7,285.9 L303.5,265.0Z" fill="#3B0F5C" fill-rule="evenodd"/>
+<path d="M297.8,187.6 L261.7,205.6 L261.7,285.9 L297.8,267.8Z" fill="#7E22CE" fill-rule="evenodd"/>
+<polyline points="87.3,308.5 239.5,384.6 391.6,308.5" fill="none" stroke="#D5DBE1" stroke-width="5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<polyline points="122.8,287.2 239.5,345.6 356.1,287.2" fill="none" stroke="#D5DBE1" stroke-width="5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<polyline points="153.3,135.3 239.5,178.4 325.7,135.3" fill="none" stroke="#D5DBE1" stroke-width="5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<polyline points="133.0,106.9 239.5,160.1 346.0,106.9" fill="none" stroke="#D5DBE1" stroke-width="5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<polyline points="173.6,84.2 239.5,117.1 305.4,84.2" fill="none" stroke="#D5DBE1" stroke-width="5" stroke-linecap="butt" stroke-linejoin="miter"/>
+<polyline points="157.1,273.5 235.7,312.8" fill="none" stroke="#5C656F" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter"/>
+<polyline points="321.9,273.5 243.3,312.8" fill="none" stroke="#353C44" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter"/>
+<polyline points="157.1,151.4 235.7,190.7" fill="none" stroke="#5C656F" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter"/>
+<polyline points="321.9,151.4 243.3,190.7" fill="none" stroke="#353C44" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter"/>
+</g>
+<g clip-path="url(#c1)">
+<path d="M365.0,277.7 L424.7,323.2 L424.7,402.7 L365.0,448.1 L305.4,402.7 L305.4,323.2Z" fill="#2F353C" fill-rule="evenodd"/>
+</g>
+<g clip-path="url(#c2)">
+<path d="M365.0,277.7 L424.7,323.2 L424.7,402.7 L365.0,448.1 L305.4,402.7 L305.4,323.2Z" fill="#2F353C" fill-rule="evenodd"/>
+</g>
+<g clip-path="url(#c3)">
+<path d="M365.0,277.7 L424.7,323.2 L424.7,402.7 L365.0,448.1 L305.4,402.7 L305.4,323.2Z" fill="#2F353C" fill-rule="evenodd"/>
+</g>
+<g clip-path="url(#c4)">
+<path d="M365.0,277.7 L424.7,323.2 L424.7,402.7 L365.0,448.1 L305.4,402.7 L305.4,323.2Z" fill="#2F353C" fill-rule="evenodd"/>
+</g>
+<g clip-path="url(#c5)">
+<path d="M365.0,277.7 L424.7,323.2 L424.7,402.7 L365.0,448.1 L305.4,402.7 L305.4,323.2Z" fill="#2F353C" fill-rule="evenodd"/>
+</g>
+<g clip-path="url(#c6)">
+<path d="M365.0,277.7 L424.7,323.2 L424.7,402.7 L365.0,448.1 L305.4,402.7 L305.4,323.2Z" fill="#2F353C" fill-rule="evenodd"/>
+</g>
+<g>
+<g fill="#092E16" stroke="#092E16" stroke-width="16" stroke-linejoin="round" fill-rule="evenodd">
+<path d="M351.1,290.4 L410.7,335.8 L410.7,415.4 L351.1,460.8 L291.4,415.4 L291.4,335.8Z"/>
+<path d="M351.1,290.4 L324.1,357.1 L351.1,335.8Z"/>
+<path d="M351.1,290.4 L291.4,335.8 L324.1,357.1Z"/>
+<path d="M291.4,335.8 L291.4,415.4 L324.1,394.1 L324.1,357.1Z"/>
+<path d="M351.1,290.4 L351.1,335.8 L378.1,357.1 L410.7,335.8Z"/>
+<path d="M410.7,335.8 L378.1,357.1 L378.1,394.1 L410.7,415.4Z"/>
+<path d="M410.7,415.4 L378.1,394.1 L351.1,415.4 L351.1,460.8Z"/>
+<path d="M351.1,460.8 L351.1,415.4 L324.1,394.1 L291.4,415.4Z"/>
+<path d="M351.1,335.8 L378.1,357.1 L378.1,394.1 L351.1,415.4 L324.1,394.1 L324.1,357.1Z"/>
+<path d="M351.1,335.8 L324.1,357.1 L324.1,394.1 L348.2,375.6Z"/>
+</g>
+<path d="M351.1,290.4 L410.7,335.8 L410.7,415.4 L351.1,460.8 L291.4,415.4 L291.4,335.8Z" fill="#16A34A" fill-rule="evenodd"/>
+<path d="M351.1,290.4 L324.1,357.1 L351.1,335.8Z" fill="#BBF7D0" fill-rule="evenodd"/>
+<path d="M351.1,290.4 L291.4,335.8 L324.1,357.1Z" fill="#86EFAC" fill-rule="evenodd"/>
+<path d="M291.4,335.8 L291.4,415.4 L324.1,394.1 L324.1,357.1Z" fill="#4ADE80" fill-rule="evenodd"/>
+<path d="M351.1,290.4 L351.1,335.8 L378.1,357.1 L410.7,335.8Z" fill="#4ADE80" fill-rule="evenodd"/>
+<path d="M410.7,335.8 L378.1,357.1 L378.1,394.1 L410.7,415.4Z" fill="#16A34A" fill-rule="evenodd"/>
+<path d="M410.7,415.4 L378.1,394.1 L351.1,415.4 L351.1,460.8Z" fill="#14532D" fill-rule="evenodd"/>
+<path d="M351.1,460.8 L351.1,415.4 L324.1,394.1 L291.4,415.4Z" fill="#166534" fill-rule="evenodd"/>
+<path d="M351.1,335.8 L378.1,357.1 L378.1,394.1 L351.1,415.4 L324.1,394.1 L324.1,357.1Z" fill="#4ADE80" fill-rule="evenodd"/>
+<path d="M351.1,335.8 L324.1,357.1 L324.1,394.1 L348.2,375.6Z" fill="#86EFAC" fill-rule="evenodd"/>
+</g>
+</svg>
