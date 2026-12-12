@@ -81,6 +81,13 @@ allprojects {
     }
 }
 
+ext.mcAtLeast = { String mc, int major, int minor = 0 ->
+    def parts = mc.split('\\.').collect { it.replaceAll('[^0-9].*$', '') as int }
+    int curMajor = parts.size() > 0 ? parts[0] : 0
+    int curMinor = parts.size() > 1 ? parts[1] : 0
+    return curMajor > major || (curMajor == major && curMinor >= minor)
+}
+
 ext.compatDirFor = { Map selected ->
     if (selected.id == '1.20.1-forge') return 'lightman-1.20.1'
     if (selected.id == '1.21.1-neoforge') return 'lightman-1.21.1'
@@ -89,9 +96,9 @@ ext.compatDirFor = { Map selected ->
 }
 
 ext.adapterDirFor = { String mc ->
-    if (mc == '1.20.1') return '1.20.1'
-    if (mc == '1.21.1') return '1.21.1'
-    return '26'
+    if (mcAtLeast(mc, 26, 0)) return '26'
+    if (mcAtLeast(mc, 1, 21)) return '1.21.1'
+    return '1.20.1'
 }
 
 ext.commonMixinsFor = { String generation ->
@@ -115,7 +122,7 @@ ext.configureWaystonesItemCost = { Project target ->
         archivesName = 'waystones-item-cost-extended'
     }
     target.java {
-        toolchain.languageVersion = JavaLanguageVersion.of(Math.max(21, profile.java as int))
+        toolchain.languageVersion = JavaLanguageVersion.of(profile.java as int)
     }
     target.tasks.withType(JavaCompile).configureEach {
         options.encoding = 'UTF-8'
@@ -134,6 +141,11 @@ ext.configureWaystonesItemCost = { Project target ->
         srcDir rootProject.file("compat/${compatDir}/src/main/java")
         srcDir rootProject.file("networking/${adapterDir}/src/main/java")
         srcDir rootProject.file("adapters/${adapterDir}/src/main/java")
+        if (mcAtLeast(profile.minecraft as String, 26, 0)) {
+            srcDir rootProject.file(mcAtLeast(profile.minecraft as String, 26, 4)
+                ? 'adapters/26-screen-v26_4/src/main/java'
+                : 'adapters/26-screen-v26_1/src/main/java')
+        }
         srcDir rootProject.file("versions/${profile.generation}/src/main/java")
         if (profile.loader == 'forge') {
             srcDir rootProject.file('loaders/forge-1.20.1/src/main/java')
@@ -156,8 +168,10 @@ ext.configureWaystonesItemCost = { Project target ->
             def out = outputDir.get().asFile
             delete out
             out.mkdirs()
+            def usesRefmap = profile.loader == 'forge' || (profile.loader == 'fabric' && !mcAtLeast(profile.minecraft as String, 26, 0))
             def mixinValues = [
                 java_version: profile.java,
+                refmap_entry: usesRefmap ? '\n  "refmap": "waystones_item_cost_extended.refmap.json",' : '',
                 common_mixins: commonMixinsFor(profile.generation as String),
                 client_mixins: clientMixinsFor(profile.generation as String)
             ]

@@ -1,32 +1,24 @@
 plugins {
     id 'java-library'
-    id 'net.minecraftforge.gradle' version '6.0.54'
-    id 'org.spongepowered.mixin' version '0.7-SNAPSHOT'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.150'
 }
 
 rootProject.ext.configureWaystonesItemCost(project)
 def p = rootProject.ext.profile
 
+legacyForge {
+    version = "${p.minecraft}-${p.loader_version}"
+    mods {
+        waystones_item_cost_extended {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
 mixin {
     add sourceSets.main, 'waystones_item_cost_extended.refmap.json'
     config 'waystones_item_cost_extended.mixins.json'
     config 'waystones_item_cost_extended.client.mixins.json'
-}
-
-minecraft {
-    mappings channel: 'official', version: p.minecraft
-    reobf = true
-    runs {
-        server {
-            workingDirectory file('runs/server')
-            args '--nogui', '--mixin.config=waystones_item_cost_extended.mixins.json'
-            mods {
-                waystones_item_cost_extended {
-                    source sourceSets.main
-                }
-            }
-        }
-    }
 }
 
 def profileDependenciesDir = rootProject.ext.ensureProfileDependencies(p)
@@ -38,13 +30,10 @@ repositories {
 }
 
 dependencies {
-    minecraft "net.minecraftforge:forge:${p.minecraft}-${p.loader_version}"
-    implementation fg.deobf("local:balm:${p.id}")
-    implementation fg.deobf("local:waystones:${p.id}")
+    modImplementation "local:balm:${p.id}"
+    modImplementation "local:waystones:${p.id}"
     if (p.containsKey('lightmanscurrency')) {
-        compileOnly fg.deobf("local:lightmanscurrency:${p.id}")
+        modCompileOnly "local:lightmanscurrency:${p.id}"
     }
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }
-
-tasks.named('jar').configure { finalizedBy 'reobfJar' }

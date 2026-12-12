@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Unified build & verification matrix for Waystones Item Cost Extended 2.1.3.
-Builds and audits all 10 golden target JARs plus JUnit 5 logic tests.
+Unified build & verification matrix for Waystones Item Cost Extended.
+Builds and audits all golden target JARs plus JUnit 5 logic tests.
 
 Usage:
-  python3 scripts/build-matrix.py                 # Run tests + build & verify all 10 targets
+  python3 scripts/build-matrix.py                 # Run tests + build & verify all targets
   python3 scripts/build-matrix.py 1.21.1-neoforge # Build & verify specific target(s)
 """
 
@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -44,6 +45,21 @@ REQUIRED_ENTRIES = (
 )
 
 
+def parse_mc_version(mc: str) -> tuple[int, ...]:
+    parts: list[int] = []
+    for token in mc.split("."):
+        m = re.match(r"(\d+)", token)
+        parts.append(int(m.group(1)) if m else 0)
+    return tuple(parts)
+
+
+def mc_at_least(mc: str, major: int, minor: int = 0) -> bool:
+    parts = parse_mc_version(mc)
+    cur_major = parts[0] if len(parts) > 0 else 0
+    cur_minor = parts[1] if len(parts) > 1 else 0
+    return cur_major > major or (cur_major == major and cur_minor >= minor)
+
+
 def detect_java_home(version: int) -> str:
     for env_var in (
         f"JAVA_{version}_HOME",
@@ -51,19 +67,52 @@ def detect_java_home(version: int) -> str:
         f"JAVA_HOME_{version}_ARM64",
     ):
         val = os.environ.get(env_var, "").strip()
-        if val and Path(val).exists():
+        if val and (Path(val) / "bin" / "java").is_file():
             return val
+    candidates = [
+        Path(f"/opt/java/temurin-{version}"),
+        Path(f"/opt/java-{version}"),
+        Path(f"/opt/homebrew/opt/openjdk@{version}/libexec/openjdk.jdk/Contents/Home"),
+        Path(f"/Users/rin/Library/Java/JavaVirtualMachines/temurin-{version}.jdk/Contents/Home"),
+    ]
+    for pattern in (
+        f"/usr/lib/jvm/temurin-{version}-jdk-*",
+        f"/opt/homebrew/Cellar/openjdk@{version}/*/libexec/openjdk.jdk/Contents/Home",
+        f"{Path.home()}/.gradle/jdks/*-{version}-*/Contents/Home",
+    ):
+        for p in sorted(Path("/").glob(pattern.lstrip("/")), reverse=True):
+            candidates.append(p)
+    for c in candidates:
+        if (c / "bin" / "java").is_file():
+            return str(c)
     try:
         out = subprocess.check_output(
             ["/usr/libexec/java_home", "-v", str(version)],
             stderr=subprocess.DEVNULL,
             text=True,
         ).strip()
-        if out:
+        if out and (Path(out) / "bin" / "java").is_file():
             return out
     except Exception:
         pass
     return os.environ.get("JAVA_HOME", "")
+
+
+def discover_toolchain_paths() -> str:
+    homes: list[str] = []
+    for ver in (17, 21, 25):
+        h = detect_java_home(ver)
+        if h and h not in homes:
+            homes.append(h)
+    return ",".join(homes)
+
+
+def gradle_common_flags() -> list[str]:
+    flags = ["--max-workers=2"]
+    tc = discover_toolchain_paths()
+    if tc:
+        flags.append(f"-Porg.gradle.java.installations.paths={tc}")
+    return flags
 
 
 def sha512_file(path: Path) -> str:
@@ -97,7 +146,7 @@ def ensure_dependencies(profile: dict) -> None:
             continue
         print(f"  [dep] Downloading {target.name}...")
         req = urllib.request.Request(
-            dep["url"], headers={"User-Agent": "waystones-item-cost-extended-build/2.0.0"}
+            dep["url"], headers={"User-Agent": "waystones-item-cost-extended-build/2.1.6"}
         )
         with urllib.request.urlopen(req, timeout=60) as resp, target.open("wb") as out:
             shutil.copyfileobj(resp, out)
@@ -126,7 +175,7 @@ def ensure_dependencies(profile: dict) -> None:
                 api_jar.write_bytes(zf.read(entry))
 
 
-def run_cmd(cmd: list[str], cwd: Path, java_version: int = 21) -> None:
+def run_cmd(cmd: list[str], cwd: Path, java_version: int = 25) -> None:
     env = os.environ.copy()
     jh = detect_java_home(java_version)
     if jh:
@@ -136,22 +185,11 @@ def run_cmd(cmd: list[str], cwd: Path, java_version: int = 21) -> None:
     subprocess.run(cmd, cwd=cwd, env=env, check=True)
 
 
-def detect_gradle_9() -> str:
-    dists = Path.home() / ".gradle" / "wrapper" / "dists"
-    for prefix in ("gradle-9.5.1-bin", "gradle-9.3.0-bin", "gradle-9.2.1-bin", "gradle-9.8.0-bin"):
-        d = dists / prefix
-        if d.exists():
-            matches = list(d.glob("*/gradle-*/bin/gradle"))
-            if matches:
-                return str(matches[0])
-    return shutil.which("gradle") or str(ROOT / "gradlew")
-
-
 def run_logic_tests() -> None:
     print("=== Running JUnit 5 unit & property-invariant tests ===")
     run_cmd(
         [
-            "./gradlew",
+            str(ROOT / "gradlew"),
             "-PlogicOnly=true",
             ":logic:clean",
             ":logic:test",
@@ -161,9 +199,10 @@ def run_logic_tests() -> None:
             "dev.rinchan.waystonesitemcost.payment.*",
             "--tests",
             "dev.rinchan.waystonesitemcost.physics.*",
+            *gradle_common_flags(),
         ],
         cwd=ROOT,
-        java_version=21,
+        java_version=25,
     )
 
 
@@ -171,15 +210,16 @@ def run_architecture_tests() -> None:
     print("\n=== Running ArchitectureContractTest against built release JARs ===")
     run_cmd(
         [
-            "./gradlew",
+            str(ROOT / "gradlew"),
             "-PlogicOnly=true",
             ":logic:test",
             "--tests",
             "dev.rinchan.waystonesitemcost.architecture.ArchitectureContractTest",
             "--rerun-tasks",
+            *gradle_common_flags(),
         ],
         cwd=ROOT,
-        java_version=21,
+        java_version=25,
     )
 
 
@@ -198,43 +238,27 @@ def build_profile(profile: dict, mod_version: str) -> Path:
         module = "forge-legacy" if loader == "forge" else "neoforge-modern"
         run_cmd(
             [
-                "./gradlew",
+                str(ROOT / "gradlew"),
                 f"-Pprofile={pid}",
                 f":{module}:clean",
                 f":{module}:build",
                 "-x",
                 "test",
+                *gradle_common_flags(),
             ],
             cwd=ROOT,
-            java_version=21,
-        )
-        produced = ROOT / "build" / "profile-work" / pid / module / "libs" / expected_name
-    elif pid == "26.1.2-fabric":
-        fc_dir = ROOT / "fabric-cross26"
-        gradle9 = detect_gradle_9()
-        run_cmd(
-            [
-                gradle9,
-                ":fabric:clean",
-                ":fabric:jar",
-                f"-PprofileId={pid}",
-                f"-PprofileDependenciesDir={DEPS_DIR}",
-            ],
-            cwd=fc_dir,
             java_version=25,
         )
-        produced = fc_dir / "fabric" / "build" / "libs" / expected_name
+        produced = ROOT / "build" / "profile-work" / pid / module / "libs" / expected_name
     else:
-        # 1.20.1-fabric, 1.21.1-fabric, 26.2-fabric, 26.3-fabric via fabric/
+        # All Fabric targets (1.20.1, 1.21.1, 26.x) unified via fabric/ + fabric-loom 1.20.1
         fab_dir = ROOT / "fabric"
-        gradle9 = detect_gradle_9()
-        is_unobf_26 = mc in ("26.2", "26.3")
-        loom_ver = "1.17.20" if is_unobf_26 else "1.14.10"
-        task = "jar" if is_unobf_26 else "remapJar"
+        is_unobf = mc_at_least(mc, 26, 0)
+        task = "jar" if is_unobf else "remapJar"
         props = [
             f"-Pminecraft_version={mc}",
             f"-Ploader_version={profile['loader_version']}",
-            f"-Ploom_version={loom_ver}",
+            "-Ploom_version=1.20.1",
             f"-Pfabric_api_version={profile['fabric_api']}",
             f"-Pwaystones_version={profile['waystones']['version_number']}",
             f"-Pbalm_version={profile['balm']['version_number']}",
@@ -248,22 +272,29 @@ def build_profile(profile: dict, mod_version: str) -> Path:
         if gen == "shogi":
             props.append(f"-Pshogi_version={profile['shogi']['version_number']}")
         run_cmd(
-            [gradle9, "clean", task] + props,
+            [str(ROOT / "gradlew"), "clean", task, *props, *gradle_common_flags()],
             cwd=fab_dir,
-            java_version=max(21, java_ver),
+            java_version=25,
         )
-        libs_dir = fab_dir / "build" / ("devlibs" if is_unobf_26 else "libs")
+        libs_dir = fab_dir / "build" / "libs"
         produced = libs_dir / expected_name
         if not produced.exists():
-            # Loom remapJar may output archivesName-version.jar
-            candidates = [
-                p
-                for p in libs_dir.glob("*.jar")
-                if not p.name.endswith("-sources.jar") and not p.name.endswith("-dev.jar")
-            ]
-            if not candidates:
-                raise FileNotFoundError(f"No JAR found in {libs_dir}")
-            produced = candidates[0]
+            # Fallback to devlibs or non-sources/non-dev jar
+            for candidate_dir in (libs_dir, fab_dir / "build" / "devlibs"):
+                if not candidate_dir.exists():
+                    continue
+                exact = candidate_dir / expected_name
+                if exact.exists():
+                    produced = exact
+                    break
+                candidates = [
+                    p
+                    for p in candidate_dir.glob("*.jar")
+                    if not p.name.endswith("-sources.jar") and not p.name.endswith("-dev.jar")
+                ]
+                if candidates:
+                    produced = candidates[0]
+                    break
 
     if not produced.exists():
         raise FileNotFoundError(f"Expected JAR not produced: {produced}")
@@ -277,7 +308,7 @@ def build_profile(profile: dict, mod_version: str) -> Path:
 def audit_jar(jar_path: Path, profile: dict, mod_version: str) -> None:
     loader = profile["loader"]
     with zipfile.ZipFile(jar_path) as zf:
-        names = zf.namelist()
+        names = set(zf.namelist())
         for name in names:
             low = name.lower()
             for bad in FORBIDDEN_SUBSTRINGS:
@@ -316,6 +347,26 @@ def audit_jar(jar_path: Path, profile: dict, mod_version: str) -> None:
             assert (
                 pack_meta.get("pack", {}).get("pack_format") != 15
             ), f"{jar_path.name} must NOT contain pack_format == 15 pack.mcmeta"
+
+        # Bidirectional Refmap guardrail:
+        # 1) If JAR contains *.refmap.json, every *.mixins.json MUST declare a matching "refmap".
+        # 2) If any *.mixins.json declares "refmap", that refmap entry MUST exist in the JAR.
+        refmaps = {n for n in names if n.endswith(".refmap.json")}
+        mixin_configs = sorted(n for n in names if n.endswith(".mixins.json"))
+        if refmaps and not mixin_configs:
+            raise AssertionError(f"{jar_path.name} contains refmap(s) {sorted(refmaps)} without *.mixins.json")
+        for cfg_name in mixin_configs:
+            cfg = json.loads(zf.read(cfg_name).decode("utf-8"))
+            declared_refmap = cfg.get("refmap")
+            if refmaps:
+                if not declared_refmap or declared_refmap not in refmaps:
+                    raise AssertionError(
+                        f"{jar_path.name} :: {cfg_name} must declare a valid refmap from {sorted(refmaps)}, got {declared_refmap!r}"
+                    )
+            elif declared_refmap and declared_refmap not in names:
+                raise AssertionError(
+                    f"{jar_path.name} :: {cfg_name} declares missing refmap {declared_refmap!r}"
+                )
 
         class_count = sum(1 for n in names if n.endswith(".class"))
         if class_count < 8:

@@ -1,6 +1,13 @@
 plugins {
-    id 'fabric-loom' version "${loom_version}"
+    id 'fabric-loom' version '1.20.1' apply false
     id 'maven-publish'
+}
+
+def mcAtLeast = { String mc, int major, int minor = 0 ->
+    def parts = mc.split('\\.').collect { it.replaceAll('[^0-9].*$', '') as int }
+    int curMajor = parts.size() > 0 ? parts[0] : 0
+    int curMinor = parts.size() > 1 ? parts[1] : 0
+    return curMajor > major || (curMajor == major && curMinor >= minor)
 }
 
 def repositoryRoot = file('..')
@@ -9,9 +16,11 @@ def profileDependenciesDir = providers.gradleProperty('profileDependenciesDir').
 def lockedDependency = { String name ->
     profileDependenciesDir == null ? null : file("${profileDependenciesDir}/${name}-${profileId}.jar")
 }
-def hasNoMojangMappings = minecraft_version in ['26.2', '26.3']
-def dependencyConfiguration = hasNoMojangMappings ? 'implementation' : 'modImplementation'
-def adapterDir = minecraft_version == '1.20.1' ? '1.20.1' : minecraft_version == '1.21.1' ? '1.21.1' : '26'
+def unobfuscated = mcAtLeast(minecraft_version as String, 26, 0)
+apply plugin: unobfuscated ? 'net.fabricmc.fabric-loom' : 'fabric-loom'
+
+def dependencyConfiguration = unobfuscated ? 'implementation' : 'modImplementation'
+def adapterDir = mcAtLeast(minecraft_version as String, 26, 0) ? '26' : (mcAtLeast(minecraft_version as String, 1, 21) ? '1.21.1' : '1.20.1')
 def commonMixins = source_generation == 'legacy'
     ? '"NetworkingMixin", "LegacyPhysicsDistanceMixin", "LegacyWaystoneMenuSyncMixin", "LegacyPhysicsWakeupMixin"'
     : source_generation == 'requirement'
@@ -38,6 +47,7 @@ repositories {
 }
 
 loom {
+    interfaceInjection.getIsEnabled().set(false)
     mods {
         waystones_item_cost_extended {
             sourceSet sourceSets.main
@@ -45,15 +55,20 @@ loom {
     }
 }
 
+if (!unobfuscated) loom {
+    mixin {
+        useLegacyMixinAp = true
+        defaultRefmapName.set("waystones_item_cost_extended.refmap.json")
+    }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    if (hasNoMojangMappings) {
-        mappings files('identity-mappings.jar')
-    } else {
+    if (!unobfuscated) {
         mappings loom.officialMojangMappings()
     }
     add(dependencyConfiguration, "net.fabricmc:fabric-loader:${loader_version}")
-    if (hasNoMojangMappings) {
+    if (unobfuscated) {
         compileOnly "net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7"
     }
     add(dependencyConfiguration, "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}")
@@ -79,6 +94,11 @@ sourceSets.main.java {
     srcDir new File(repositoryRoot, 'compat/none/src/main/java')
     srcDir new File(repositoryRoot, "networking/${adapterDir}/src/main/java")
     srcDir new File(repositoryRoot, "adapters/${adapterDir}/src/main/java")
+    if (unobfuscated) {
+        srcDir new File(repositoryRoot, mcAtLeast(minecraft_version as String, 26, 4)
+            ? 'adapters/26-screen-v26_4/src/main/java'
+            : 'adapters/26-screen-v26_1/src/main/java')
+    }
     srcDir new File(repositoryRoot, "versions/${source_generation}/src/main/java")
     srcDir new File(repositoryRoot, 'loaders/fabric/src/main/java')
     srcDir new File(repositoryRoot, 'loaders/fabric-modmenu-stub/src/main/java')
@@ -93,6 +113,7 @@ def generateProfileResources = tasks.register('generateProfileResources') {
     outputs.dir outputDir
     inputs.property 'profileId', profileId
     inputs.property 'modVersion', mod_version
+    inputs.property 'minecraftVersion', minecraft_version
     inputs.files fileTree(new File(repositoryRoot, 'templates'))
     doLast {
         def out = outputDir.get().asFile
@@ -104,6 +125,7 @@ def generateProfileResources = tasks.register('generateProfileResources') {
             into out
             expand(
                 java_version: java_version,
+                refmap_entry: !unobfuscated ? '\n  "refmap": "waystones_item_cost_extended.refmap.json",' : '',
                 common_mixins: commonMixins,
                 client_mixins: clientMixins
             )
@@ -132,7 +154,7 @@ java {
     withSourcesJar()
     sourceCompatibility = JavaVersion.toVersion(java_version)
     targetCompatibility = JavaVersion.toVersion(java_version)
-    toolchain.languageVersion = JavaLanguageVersion.of(Math.max(21, java_version as int))
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
 }
 tasks.named('sourcesJar').configure {
     dependsOn generateProfileResources

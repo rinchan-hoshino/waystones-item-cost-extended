@@ -1,7 +1,7 @@
 {
   "required": false,
   "package": "dev.rinchan.waystonesitemcost.mixin",
-  "compatibilityLevel": "JAVA_${java_version}",
+  "compatibilityLevel": "JAVA_${java_version}",${refmap_entry}
   "mixins": [${common_mixins}],
   "injectors": {
     "defaultRequire": 0

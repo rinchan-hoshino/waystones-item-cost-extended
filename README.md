@@ -43,10 +43,16 @@ warpRequirements = [
 ]
 ```
 
-### Minecraft 26.1.2, 26.2 & 26.3 (Fabric & NeoForge)
+### Minecraft 26.1.2 – 26.4 (Fabric & NeoForge)
 ```toml
 warpRequirements = [
     "item_cost('minecraft:emerald', 3)"
+]
+```
+Or scale the emerald cost with distance (1 base + 1 per 1,000 blocks):
+```toml
+warpRequirements = [
+    "item_cost('minecraft:emerald', 1 + floor($distance * 0.001))"
 ]
 ```
 

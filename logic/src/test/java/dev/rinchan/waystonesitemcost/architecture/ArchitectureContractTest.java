@@ -53,6 +53,7 @@ final class ArchitectureContractTest {
     private static final Pattern PACKAGE_PATTERN = Pattern.compile("(?m)^\\s*package\\s+([\\w.]+)\\s*;");
     private static final Pattern MIXIN_ANNOTATION_PATTERN = Pattern.compile("@Mixin\\s*\\(");
     private static final Pattern JSON_PACKAGE_PATTERN = Pattern.compile("\"package\"\\s*:\\s*\"([^\"]+)\"");
+    private static final Pattern JSON_REFMAP_PATTERN = Pattern.compile("\"refmap\"\\s*:\\s*\"([^\"]+)\"");
     private static final Pattern JSON_ARRAY_PATTERN = Pattern.compile("\"(mixins|client|server)\"\\s*:\\s*\\[(.*?)]", Pattern.DOTALL);
     private static final Pattern JSON_STRING_PATTERN = Pattern.compile("\"([^\"]+)\"");
 
@@ -189,6 +190,46 @@ final class ArchitectureContractTest {
 
         assertTrue(violations.isEmpty(),
             "Mixin bidirectional closure violated:\n  " + String.join("\n  ", violations));
+    }
+
+    @Test
+    void mixinRefmapClosureWhenRefmapPresent() throws IOException {
+        var violations = new ArrayList<String>();
+        for (Path jarPath : findBuiltJars()) {
+            String jarName = jarPath.getFileName().toString();
+            try (ZipFile zf = new ZipFile(jarPath.toFile())) {
+                Set<String> refmaps = new TreeSet<>();
+                List<String> mixinConfigs = new ArrayList<>();
+                Enumeration<? extends ZipEntry> entries = zf.entries();
+                while (entries.hasMoreElements()) {
+                    String name = entries.nextElement().getName();
+                    if (name.endsWith(".refmap.json")) {
+                        refmaps.add(name);
+                    } else if (name.endsWith(".mixins.json")) {
+                        mixinConfigs.add(name);
+                    }
+                }
+                if (!refmaps.isEmpty() && mixinConfigs.isEmpty()) {
+                    violations.add(jarName + " contains refmap(s) " + refmaps + " without any *.mixins.json");
+                }
+                for (String cfgName : mixinConfigs) {
+                    ZipEntry cfg = zf.getEntry(cfgName);
+                    String json = new String(zf.getInputStream(cfg).readAllBytes(), StandardCharsets.UTF_8);
+                    Matcher refmapMatcher = JSON_REFMAP_PATTERN.matcher(json);
+                    String declaredRefmap = refmapMatcher.find() ? refmapMatcher.group(1) : null;
+                    if (!refmaps.isEmpty()) {
+                        if (declaredRefmap == null || !refmaps.contains(declaredRefmap)) {
+                            violations.add(jarName + " :: " + cfgName + " must declare a matching refmap from "
+                                + refmaps + ", got: " + declaredRefmap);
+                        }
+                    } else if (declaredRefmap != null && zf.getEntry(declaredRefmap) == null) {
+                        violations.add(jarName + " :: " + cfgName + " declares missing refmap: " + declaredRefmap);
+                    }
+                }
+            }
+        }
+        assertTrue(violations.isEmpty(),
+            "Mixin refmap closure redline violated:\n  " + String.join("\n  ", violations));
     }
 
     @Test

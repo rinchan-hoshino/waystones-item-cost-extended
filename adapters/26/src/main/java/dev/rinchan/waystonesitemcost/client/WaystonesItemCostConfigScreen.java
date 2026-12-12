@@ -11,7 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
-public final class WaystonesItemCostConfigScreen extends Screen {
+public final class WaystonesItemCostConfigScreen extends VersionedScreen {
     private final Screen parent;
     private boolean recipePayments;
     private boolean searchNested;
@@ -98,8 +98,7 @@ public final class WaystonesItemCostConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    protected void renderScreenContent(GuiGraphicsExtractor graphics) {
         graphics.centeredText(this.font, this.title, this.width / 2, 16, 0xFFFFFFFF);
 
         var status = WaystonesRuleDetector.detect(false);

@@ -53,7 +53,7 @@ run_native() {
     export JAVA_17_HOME="$(detect_jdk 17)"
     export JAVA_21_HOME="$(detect_jdk 21)"
     export JAVA_25_HOME="$(detect_jdk 25)"
-    export JAVA_HOME="$JAVA_21_HOME"
+    export JAVA_HOME="$JAVA_25_HOME"
 
     echo "=== [1/2] Build matrix + Unit/Property tests + ArchitectureContractTest ==="
     python3 scripts/build-matrix.py

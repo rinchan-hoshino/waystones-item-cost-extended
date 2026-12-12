@@ -30,6 +30,15 @@ def detect_java_home(version: int) -> str:
         val = os.environ.get(env_var, "").strip()
         if val and Path(val).exists():
             return val
+    candidates = [
+        Path(f"/opt/java/temurin-{version}"),
+        Path(f"/opt/java-{version}"),
+        Path(f"/opt/homebrew/opt/openjdk@{version}/libexec/openjdk.jdk/Contents/Home"),
+        Path(f"/Users/rin/Library/Java/JavaVirtualMachines/temurin-{version}.jdk/Contents/Home"),
+    ]
+    for c in candidates:
+        if (c / "bin" / "java").is_file():
+            return str(c)
     try:
         out = subprocess.check_output(
             ["/usr/libexec/java_home", "-v", str(version)],
@@ -56,16 +65,19 @@ def main() -> int:
         raise FileNotFoundError(f"Expected packaged release JAR not found: {packaged_jar}")
 
     env = os.environ.copy()
-    jh = detect_java_home(21)
+    jh = detect_java_home(25)
     if jh:
         env["JAVA_HOME"] = jh
         env["PATH"] = f"{jh}/bin:{env.get('PATH', '')}"
 
+    tc_paths = ",".join(h for h in dict.fromkeys(detect_java_home(v) for v in (17, 21, 25)) if h)
     print(f"=== Running Packaged-JAR Black-Box E2E ({packaged_jar.name}) ===")
     cmd = [
         "./gradlew",
         "-Pe2e=true",
         "-Pprofile=1.21.1-neoforge",
+        *(["-Porg.gradle.java.installations.paths=" + tc_paths] if tc_paths else []),
+        "--max-workers=2",
         ":e2e-neoforge-1211:runGameTestServer",
         ":e2e-neoforge-1211:test",
         "--rerun-tasks",

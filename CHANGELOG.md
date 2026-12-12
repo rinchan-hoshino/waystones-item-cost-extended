@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.6
+
+- **Minecraft 26.4 Support**: Added `26.4` (Fabric & NeoForge) targets against upstream `Waystones 26.4.0.1`, `Balm 26.4.0.3`, and `Shogi 26.4.0.2`, expanding the release matrix to 12 targets (`1.20.1`, `1.21.1`, `26.1.2`, `26.2`, `26.3`, `26.4` across Fabric & Forge/NeoForge).
+- **Minecraft 26.4 Config Screen Adapter**: Introduced a minimal `VersionedScreen` base (`adapters/26-screen-v26_1` vs `adapters/26-screen-v26_4`) to bridge Minecraft `26.4`'s single-argument `Screen.extractRenderState(GuiGraphicsExtractor)` cleanly without duplicating `WaystonesItemCostConfigScreen`.
+- **Mixin Refmap Closure Fix & Permanent Guardrail**: Explicitly declared `"refmap": "waystones_item_cost_extended.refmap.json"` in obfuscated (`1.20.1` Forge/Fabric & `1.21.1` Fabric) Mixin configs and added permanent bidirectional refmap closure enforcement in both `ArchitectureContractTest` and `scripts/build-matrix.py`.
+- **Toolchain & Version-Tuple Refactor**: Upgraded to `Gradle 9.9.4`, `fabric-loom 1.20.1`, `ModDevGradle 2.0.150` (`neoforge` + `legacyforge`), unified all 6 Fabric targets under `fabric/`, and replaced hardcoded MC version checks with generic `(major, minor)` tuple comparisons (`mcAtLeast` / `parse_mc_version`).
+- **Documentation**: Added a distance-scaled Shogi emerald cost example (`item_cost('minecraft:emerald', 1 + floor($distance * 0.001))`) to `README.md`.
+
 ## 2.1.5
 
 - **Waystones Warp Menu FPS Drop Fix (Large Modpacks)**:

@@ -1,5 +1,5 @@
 {
-  "mod_version": "2.1.5",
+  "mod_version": "2.1.6",
   "profiles": [
     {
       "id": "1.20.1-fabric",
@@ -273,6 +273,62 @@
         "version_number": "26.3.0.3+neoforge-26.3",
         "url": "https://cdn.modrinth.com/data/bi4iCmsw/versions/wFw6qDQV/shogi-neoforge-26.3-26.3.0.3.jar",
         "sha512": "51e57e3f262ad3e055245486a8ea3376db42eee93024492f38554fafae6e75c966df05442ddf96369bff6c8d11415258e2bac8c7b747bb4de40885dfa8e7c05d"
+      }
+    },
+    {
+      "id": "26.4-fabric",
+      "minecraft": "26.4",
+      "game_versions": ["26.4"],
+      "loader": "fabric",
+      "generation": "shogi",
+      "java": 25,
+      "loader_version": "0.20.1",
+      "fabric_api": "0.169.3+26.4",
+      "waystones": {
+        "version_id": "FZJWE5Zn",
+        "version_number": "26.4.0.1+fabric-26.4",
+        "url": "https://cdn.modrinth.com/data/LOpKHB2A/versions/FZJWE5Zn/waystones-fabric-26.4-26.4.0.1.jar",
+        "sha512": "cd6d7e4456c5114477734e06c7e3ff0c5d640923295b5f94dfc7f5990cd0cd8fa77173b708feef1dfd1cc9f28ab49233f1618a9c310204b4cd354128e8401f70"
+      },
+      "balm": {
+        "version_id": "B4Tv0yfy",
+        "version_number": "26.4.0.3+fabric-26.4",
+        "url": "https://cdn.modrinth.com/data/MBAkmtvl/versions/B4Tv0yfy/balm-fabric-26.4-26.4.0.3.jar",
+        "sha512": "1602d61dfe2183e63b9d9221af0d3a52e9999d9883f1271aa12251b824ade496277cdbb90c30ee189552db657f0eb980d71c3d9248800286cab6f7ef65f19aff"
+      },
+      "shogi": {
+        "version_id": "nstewFHT",
+        "version_number": "26.4.0.2+fabric-26.4",
+        "url": "https://cdn.modrinth.com/data/bi4iCmsw/versions/nstewFHT/shogi-fabric-26.4-26.4.0.2.jar",
+        "sha512": "d3f2935b8f10fd980b615b66703ad7a9b411db9a82941a60503bf03d2445a20dfb47cb5089eeec3637481b8f76f200029efcda9633e7b5e1a7f940d5f1f111a8"
+      }
+    },
+    {
+      "id": "26.4-neoforge",
+      "minecraft": "26.4",
+      "game_versions": ["26.4"],
+      "loader": "neoforge",
+      "generation": "shogi",
+      "java": 25,
+      "loader_version": "26.4.0.21-beta",
+      "fabric_api": null,
+      "waystones": {
+        "version_id": "EooTmkOx",
+        "version_number": "26.4.0.1+neoforge-26.4",
+        "url": "https://cdn.modrinth.com/data/LOpKHB2A/versions/EooTmkOx/waystones-neoforge-26.4-26.4.0.1.jar",
+        "sha512": "1a3f00d68bceeadcaa7d95d8a0e3f1d064246a467f2769fedb82adf89d83604e1a6f4ddd94733b7176335b67c80576d3120cf4de8547bea6a6c89bc648db29d2"
+      },
+      "balm": {
+        "version_id": "I8V3DmaI",
+        "version_number": "26.4.0.3+neoforge-26.4",
+        "url": "https://cdn.modrinth.com/data/MBAkmtvl/versions/I8V3DmaI/balm-neoforge-26.4-26.4.0.3.jar",
+        "sha512": "ea0ac491d4f59e601c410e9e87f3f5c931aa1170940b6005ef8f8c6e31dae130c0b9e2ab30b1d47adfb21d8b86296813aef83b09b332dbf018ed7e3a4158c455"
+      },
+      "shogi": {
+        "version_id": "oV5qqnOa",
+        "version_number": "26.4.0.2+neoforge-26.4",
+        "url": "https://cdn.modrinth.com/data/bi4iCmsw/versions/oV5qqnOa/shogi-neoforge-26.4-26.4.0.2.jar",
+        "sha512": "fefc41fd03e58b70c5596a3e136bb6696f49518608a27dad2d85f54bc6acd7e4c51893e875c43b899128fdd5c07e6da2d47cee1af1febcc07edcb93cfa05075e"
       }
     }
   ]
