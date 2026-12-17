@@ -4,6 +4,7 @@ import dev.rinchan.waystonesitemcost.payment.CraftingDenominations;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -14,6 +15,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -26,18 +28,62 @@ import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 
 public final class RecipeAccess {
-    private static final MethodHandle INGREDIENT_IS_CUSTOM = findMethod(Ingredient.class, "isCustom", MethodType.methodType(boolean.class));
-    private static final MethodHandle INGREDIENT_GET_VALUES = findMethod(Ingredient.class, "getValues", MethodType.methodType(Ingredient.Value[].class));
+    private static final MethodHandle INGREDIENT_IS_CUSTOM;
+    private static final MethodHandle INGREDIENT_GET_VALUES;
+    private static final Class<?> ITEM_VALUE_CLASS;
+    private static final MethodHandle ITEM_VALUE_ITEM;
+    private static final Class<?> TAG_VALUE_CLASS;
+    private static final MethodHandle TAG_VALUE_TAG;
+    private static final MethodHandle VALUE_GET_ITEMS;
+
+    static {
+        MethodHandle isCustom = null;
+        MethodHandle getValues = null;
+        Class<?> itemValueClass = null;
+        MethodHandle itemValueItem = null;
+        Class<?> tagValueClass = null;
+        MethodHandle tagValueTag = null;
+        MethodHandle valueGetItems = null;
+        try {
+            MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+            try {
+                isCustom = lookup.findVirtual(Ingredient.class, "isCustom", MethodType.methodType(boolean.class));
+            } catch (Throwable ignored) {
+                isCustom = null;
+            }
+            Method getValuesMethod = Ingredient.class.getMethod("getValues");
+            Class<?> valueClass = getValuesMethod.getReturnType().getComponentType();
+            if (valueClass != null) {
+                MethodHandle rawGetValues = lookup.unreflect(getValuesMethod)
+                    .asType(MethodType.methodType(Object[].class, Ingredient.class));
+                MethodHandle rawValueGetItems = lookup.unreflect(valueClass.getMethod("getItems"))
+                    .asType(MethodType.methodType(Collection.class, Object.class));
+                Class<?> ivClass = Class.forName(Ingredient.class.getName() + "$ItemValue");
+                MethodHandle rawItem = lookup.unreflect(ivClass.getMethod("item"))
+                    .asType(MethodType.methodType(ItemStack.class, Object.class));
+                Class<?> tvClass = Class.forName(Ingredient.class.getName() + "$TagValue");
+                MethodHandle rawTag = lookup.unreflect(tvClass.getMethod("tag"))
+                    .asType(MethodType.methodType(TagKey.class, Object.class));
+                getValues = rawGetValues;
+                itemValueClass = ivClass;
+                itemValueItem = rawItem;
+                tagValueClass = tvClass;
+                tagValueTag = rawTag;
+                valueGetItems = rawValueGetItems;
+            }
+        } catch (Throwable ignored) {
+            // Fabric / vanilla 1.21.1 keeps Ingredient.Value private and has no getValues(); fall back to getItems().
+        }
+        INGREDIENT_IS_CUSTOM = isCustom;
+        INGREDIENT_GET_VALUES = getValues;
+        ITEM_VALUE_CLASS = itemValueClass;
+        ITEM_VALUE_ITEM = itemValueItem;
+        TAG_VALUE_CLASS = tagValueClass;
+        TAG_VALUE_TAG = tagValueTag;
+        VALUE_GET_ITEMS = valueGetItems;
+    }
 
     private RecipeAccess() {}
-
-    private static MethodHandle findMethod(Class<?> owner, String name, MethodType type) {
-        try {
-            return MethodHandles.publicLookup().findVirtual(owner, name, type);
-        } catch (Throwable ignored) {
-            return null;
-        }
-    }
 
     public static boolean isLegacy1201() {
         return false;
@@ -108,7 +154,7 @@ public final class RecipeAccess {
             try {
                 boolean isCustom = INGREDIENT_IS_CUSTOM != null && (boolean) INGREDIENT_IS_CUSTOM.invokeExact(ingredient);
                 if (!isCustom) {
-                    Ingredient.Value[] values = (Ingredient.Value[]) INGREDIENT_GET_VALUES.invokeExact(ingredient);
+                    Object[] values = (Object[]) INGREDIENT_GET_VALUES.invokeExact(ingredient);
                     return extractFromValues(values);
                 }
             } catch (Throwable ignored) {
@@ -121,20 +167,22 @@ public final class RecipeAccess {
         return choices[0].getItem();
     }
 
-    private static Item extractFromValues(Ingredient.Value[] values) {
+    @SuppressWarnings("unchecked")
+    private static Item extractFromValues(Object[] values) throws Throwable {
         if (values == null || values.length == 0) return null;
         Item candidate = null;
         int matched = 0;
 
-        for (Ingredient.Value value : values) {
-            if (value instanceof Ingredient.ItemValue itemValue) {
-                ItemStack stack = itemValue.item();
+        for (Object value : values) {
+            if (ITEM_VALUE_CLASS.isInstance(value)) {
+                ItemStack stack = (ItemStack) ITEM_VALUE_ITEM.invokeExact(value);
                 if (stack == null || stack.isEmpty()) continue;
                 matched++;
                 if (matched > 1 || !plain(stack)) return Items.AIR;
                 candidate = stack.getItem();
-            } else if (value instanceof Ingredient.TagValue tagValue) {
-                Optional<HolderSet.Named<Item>> tagOpt = BuiltInRegistries.ITEM.getTag(tagValue.tag());
+            } else if (TAG_VALUE_CLASS.isInstance(value)) {
+                TagKey<Item> tag = (TagKey<Item>) TAG_VALUE_TAG.invokeExact(value);
+                Optional<HolderSet.Named<Item>> tagOpt = BuiltInRegistries.ITEM.getTag(tag);
                 if (tagOpt.isEmpty()) continue;
                 HolderSet.Named<Item> holders = tagOpt.get();
                 int size = holders.size();
@@ -146,8 +194,9 @@ public final class RecipeAccess {
                 if (matched > 1) return Items.AIR;
                 candidate = item;
             } else {
-                for (ItemStack stack : value.getItems()) {
-                    if (stack == null || stack.isEmpty()) continue;
+                Collection<?> stacks = (Collection<?>) VALUE_GET_ITEMS.invokeExact(value);
+                for (Object rawStack : stacks) {
+                    if (!(rawStack instanceof ItemStack stack) || stack.isEmpty()) continue;
                     matched++;
                     if (matched > 1 || !plain(stack)) return Items.AIR;
                     candidate = stack.getItem();
@@ -163,7 +212,7 @@ public final class RecipeAccess {
 
     public static boolean plain(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
-        if (stack.isComponentsPatchEmpty()) return true;
+        if (stack.getComponentsPatch().isEmpty()) return true;
         return same(stack, new ItemStack(stack.getItem()));
     }
 

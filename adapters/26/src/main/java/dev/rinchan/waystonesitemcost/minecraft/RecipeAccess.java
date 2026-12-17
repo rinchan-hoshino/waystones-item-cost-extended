@@ -92,7 +92,7 @@ public final class RecipeAccess {
 
     public static boolean plain(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
-        if (stack.isComponentsPatchEmpty()) return true;
+        if (stack.getComponentsPatch().isEmpty()) return true;
         return same(stack, new ItemStack(stack.getItem()));
     }
 

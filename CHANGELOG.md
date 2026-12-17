@@ -3,7 +3,7 @@
 ## 2.1.7
 
 - Eliminated multi-minute server login stalls on large modpacks by keying the crafting denomination cache on `RecipeManager` (with automatic invalidation on `/reload`) instead of ephemeral `RecipeManager#getRecipes()` collection views.
-- Added zero-allocation `plain(ItemStack)` fast paths (`isComponentsPatchEmpty()` on 1.21.1/26.x, `!hasTag()` on 1.20.1) and direct single-item `Ingredient` inspection (`ItemValue` / single-entry `TagValue` size check on 1.21.1 NeoForge, streaming `Holder<Item>` check on 26.x) with immediate short-circuiting so large item tags are never expanded during denomination scanning.
+- Added zero-allocation `plain(ItemStack)` fast paths (`getComponentsPatch().isEmpty()` on 1.21.1/26.x, `!hasTag()` on 1.20.1) and direct single-item `Ingredient` inspection (`ItemValue` / single-entry `TagValue` size check on 1.21.1 NeoForge, streaming `Holder<Item>` check on 26.x) with immediate short-circuiting so large item tags are never expanded during denomination scanning.
 
 ## 2.1.6
 
