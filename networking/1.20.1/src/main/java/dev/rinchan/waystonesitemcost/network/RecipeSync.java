@@ -21,8 +21,10 @@ public record RecipeSync(List<CraftingDenominations.Recipe> recipes) {
         Balm.getEvents().onEvent(PlayerLoginEvent.class, event ->
             Balm.getNetworking().sendTo(event.getPlayer(), new RecipeSync(RecipeCurrencies.recipes(event.getPlayer()))));
         Balm.getEvents().onEvent(ServerReloadedEvent.class, event -> {
+            RecipeCurrencies.invalidateAll();
             var server = event.getServer();
             if (server != null) server.execute(() -> {
+                RecipeCurrencies.invalidateAll();
                 for (var player : server.getPlayerList().getPlayers())
                     Balm.getNetworking().sendTo(player, new RecipeSync(RecipeCurrencies.recipes(player)));
             });

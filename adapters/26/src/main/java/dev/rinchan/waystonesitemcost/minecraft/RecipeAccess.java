@@ -1,8 +1,11 @@
 package dev.rinchan.waystonesitemcost.minecraft;
 
+import dev.rinchan.waystonesitemcost.payment.CraftingDenominations;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Iterator;
 import java.util.List;
+import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -15,6 +18,7 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
@@ -28,6 +32,11 @@ public final class RecipeAccess {
 
     public static String configExampleSnippet() {
         return "warpRequirements = [\n    \"item_cost('minecraft:emerald', 1)\"\n]";
+    }
+
+    public static Object cacheKey(Player player) {
+        var server = player.level().getServer();
+        return server == null ? null : server.getRecipeManager();
     }
 
     public static Collection<RecipeHolder<?>> all(Player player) {
@@ -45,8 +54,46 @@ public final class RecipeAccess {
         );
     }
 
+    public static CraftingDenominations.Recipe readDenomination(RecipeHolder<?> holder, Player player) {
+        var recipe = holder.value();
+        Class<?> cls = recipe.getClass();
+        if (cls != ShapedRecipe.class && cls != ShapelessRecipe.class) return null;
+
+        ItemStack resultStack = recipe instanceof ShapedRecipe shaped
+            ? shaped.assemble(CraftingInput.EMPTY)
+            : ((ShapelessRecipe) recipe).assemble(CraftingInput.EMPTY);
+        if (!plain(resultStack)) return null;
+
+        Item input = null;
+        int count = 0;
+
+        for (Ingredient ingredient : recipe.placementInfo().ingredients()) {
+            Iterator<Holder<Item>> it = ingredient.items().iterator();
+            if (!it.hasNext()) continue;
+            Item first = it.next().value();
+            if (it.hasNext()) return null;
+            if (input != null && input != first) return null;
+            input = first;
+            count++;
+        }
+
+        if (input == null) return null;
+        return new CraftingDenominations.Recipe(
+            RecipeCurrencies.id(input),
+            count,
+            RecipeCurrencies.id(resultStack.getItem()),
+            resultStack.getCount()
+        );
+    }
+
     public static boolean same(ItemStack left, ItemStack right) {
         return ItemStack.isSameItemSameComponents(left, right);
+    }
+
+    public static boolean plain(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return false;
+        if (stack.isComponentsPatchEmpty()) return true;
+        return same(stack, new ItemStack(stack.getItem()));
     }
 
     public static void sendOverlayMessage(Player player, Component message) {

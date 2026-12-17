@@ -24,6 +24,7 @@ public record RecipeSync(List<CraftingDenominations.Recipe> recipes) implements 
         ServerPlayerCallback.Join.EVENT.register(player ->
             Balm.networking().sendTo(player, new RecipeSync(RecipeCurrencies.recipes(player))));
         ServerLifecycleCallback.Reloaded.EVENT.register(server -> {
+            RecipeCurrencies.invalidateAll();
             for (var player : server.getPlayerList().getPlayers())
                 Balm.networking().sendTo(player, new RecipeSync(RecipeCurrencies.recipes(player)));
         });

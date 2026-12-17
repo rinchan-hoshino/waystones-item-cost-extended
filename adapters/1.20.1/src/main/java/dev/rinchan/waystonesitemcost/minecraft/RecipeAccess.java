@@ -1,5 +1,6 @@
 package dev.rinchan.waystonesitemcost.minecraft;
 
+import dev.rinchan.waystonesitemcost.payment.CraftingDenominations;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -16,6 +17,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
@@ -32,6 +34,10 @@ public final class RecipeAccess {
         return "[legacy_1_20_1]\nenableCustomItemCosts = true\nwaiveVanillaXpCost = true\nitemCosts = [\"minecraft:emerald,1,0,0\"]";
     }
 
+    public static Object cacheKey(Player player) {
+        return player.level().getRecipeManager();
+    }
+
     public static Collection<Recipe<?>> all(Player player) {
         return player.level().getRecipeManager().getRecipes();
     }
@@ -40,12 +46,50 @@ public final class RecipeAccess {
         if (recipe.getClass() != ShapedRecipe.class && recipe.getClass() != ShapelessRecipe.class) return null;
         return new RecipeCurrencies.Recipe(
             recipe.getResultItem(player.level().registryAccess()),
-            recipe.getIngredients().stream().map(ingredient -> ingredient.getItems()).toList()
+            recipe.getIngredients().stream().map(Ingredient::getItems).toList()
+        );
+    }
+
+    public static CraftingDenominations.Recipe readDenomination(Recipe<?> recipe, Player player) {
+        Class<?> cls = recipe.getClass();
+        if (cls != ShapedRecipe.class && cls != ShapelessRecipe.class) return null;
+
+        ItemStack resultStack = recipe.getResultItem(player.level().registryAccess());
+        if (!plain(resultStack)) return null;
+
+        NonNullList<Ingredient> ingredients = recipe.getIngredients();
+        Item input = null;
+        int count = 0;
+
+        for (int i = 0, n = ingredients.size(); i < n; i++) {
+            Ingredient ingredient = ingredients.get(i);
+            if (ingredient == null || ingredient.isEmpty()) continue;
+            ItemStack[] choices = ingredient.getItems();
+            if (choices.length == 0) continue;
+            if (choices.length != 1 || !plain(choices[0])) return null;
+            Item item = choices[0].getItem();
+            if (input != null && input != item) return null;
+            input = item;
+            count++;
+        }
+
+        if (input == null) return null;
+        return new CraftingDenominations.Recipe(
+            RecipeCurrencies.id(input),
+            count,
+            RecipeCurrencies.id(resultStack.getItem()),
+            resultStack.getCount()
         );
     }
 
     public static boolean same(ItemStack left, ItemStack right) {
         return ItemStack.isSameItemSameTags(left, right);
+    }
+
+    public static boolean plain(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return false;
+        if (!stack.hasTag()) return true;
+        return same(stack, new ItemStack(stack.getItem()));
     }
 
     public static void sendOverlayMessage(Player player, Component message) {

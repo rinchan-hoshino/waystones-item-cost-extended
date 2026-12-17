@@ -16,13 +16,21 @@ import net.minecraft.world.item.ItemStack;
 public final class RecipeCurrencies {
     private RecipeCurrencies() {}
 
-    private static final Map<Object, Cache> cache = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Object, List<CraftingDenominations.Recipe>> cache = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<Object, List<CraftingDenominations.Recipe>> client = Collections.synchronizedMap(new WeakHashMap<>());
-
-    private record Cache(Object source, List<CraftingDenominations.Recipe> recipes) {}
 
     public static void receive(Player player, List<CraftingDenominations.Recipe> recipes) {
         client.put(player.level(), List.copyOf(recipes));
+    }
+
+    public static void invalidateAll() {
+        cache.clear();
+    }
+
+    public static void invalidate(Object cacheKey) {
+        if (cacheKey != null) {
+            cache.remove(cacheKey);
+        }
     }
 
     public record Recipe(ItemStack result, List<ItemStack[]> ingredients) {}
@@ -30,32 +38,21 @@ public final class RecipeCurrencies {
     public static List<CraftingDenominations.Recipe> recipes(Player player) {
         if (!PaymentConfig.recipePayments()) return List.of();
         if (player.level().isClientSide()) return client.getOrDefault(player.level(), List.of());
+        Object key = RecipeAccess.cacheKey(player);
+        if (key == null) return List.of();
+        var previous = cache.get(key);
+        if (previous != null) return previous;
+
         var source = RecipeAccess.all(player);
-        var previous = cache.get(player.level());
-        if (previous != null && previous.source() == source) return previous.recipes();
         var result = new ArrayList<CraftingDenominations.Recipe>();
         for (var holder : source) {
-            var recipe = RecipeAccess.read(holder, player);
-            if (recipe == null || !plain(recipe.result())) continue;
-            Item input = null;
-            int count = 0;
-            boolean valid = true;
-            for (var choices : recipe.ingredients()) {
-                if (choices.length == 0) continue;
-                if (choices.length != 1 || !plain(choices[0])
-                    || (input != null && input != choices[0].getItem())) {
-                    valid = false;
-                    break;
-                }
-                input = choices[0].getItem();
-                count++;
-            }
-            if (valid && input != null) {
-                result.add(new CraftingDenominations.Recipe(id(input), count, id(recipe.result().getItem()), recipe.result().getCount()));
+            var denomination = RecipeAccess.readDenomination(holder, player);
+            if (denomination != null) {
+                result.add(denomination);
             }
         }
         var immutable = List.copyOf(result);
-        cache.put(player.level(), new Cache(source, immutable));
+        cache.put(key, immutable);
         return immutable;
     }
 
@@ -64,7 +61,7 @@ public final class RecipeCurrencies {
     }
 
     public static boolean plain(ItemStack stack) {
-        return !stack.isEmpty() && same(stack, new ItemStack(stack.getItem()));
+        return RecipeAccess.plain(stack);
     }
 
     public static Item item(String id) {

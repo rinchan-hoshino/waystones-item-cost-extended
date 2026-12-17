@@ -146,7 +146,7 @@ def ensure_dependencies(profile: dict) -> None:
             continue
         print(f"  [dep] Downloading {target.name}...")
         req = urllib.request.Request(
-            dep["url"], headers={"User-Agent": "waystones-item-cost-extended-build/2.1.6"}
+            dep["url"], headers={"User-Agent": "waystones-item-cost-extended-build/2.1.7"}
         )
         with urllib.request.urlopen(req, timeout=60) as resp, target.open("wb") as out:
             shutil.copyfileobj(resp, out)
