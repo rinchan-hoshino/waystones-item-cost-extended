@@ -1,4 +1,4 @@
-# Feature Map — Waystones Item Cost Extended 2.1.7
+# Feature Map — Waystones Item Cost Extended 2.1.8
 
 ## 1. Module & Package Architecture (`dev.rinchan.waystonesitemcost`)
 
@@ -7,7 +7,7 @@
 | Pure Payment Engine | `common/.../payment/` | `DenominatedPayment`, `CraftingDenominations` (weak-identity per-recipe-snapshot graph & denomination cache), `ChangeSlotPlanner`, `PaymentStatus`, `ItemPayment`, `CurrencyPayment`, `TickPreviewCache`, `ClientPaymentPreviewCache` |
 | Physics Sub-World Resolver | `common/.../physics/` | `PhysicsPosCore` (pure distance/fallback kernel), `PhysicsModBridge` (zero-dep Sable & VS2 `MethodHandle` bridge), `PhysicsPosResolver` |
 | Configuration | `common/.../config/` | `SimpleToml`, `LegacyCostEntry`, `PaymentConfig` (TOML + hot-save), `WaystonesRuleDetector` |
-| Minecraft Helpers | `common/.../minecraft/` | `RecipeCurrencies` (`RecipeManager`-keyed weak cache with reload invalidation), `PaymentTooltipHelper`, `MixinGuard` |
+| Minecraft Helpers | `common/.../minecraft/`, `common/.../client/` | `RecipeCurrencies` (`RecipeManager`-keyed weak cache with reload invalidation), `PaymentTooltipHelper`, `MixinGuard`, `LegacyWaystoneButtonLayout` (pure 1.20.1 XP + item cost badge layout) |
 | Version Adapters | `adapters/{1.20.1,1.21.1,26,26-screen-v26_1,26-screen-v26_4}/` | `RecipeAccess` (zero-alloc `plain` & single-item `Ingredient` denomination scanning, Bundle/Shulker nested container I/O, config snippets), `PhysicsPosStorage` (server `SavedData`), `WaystonesItemCostConfigScreen`, `VersionedScreen` (`26.1`–`26.3` vs `26.4+` `extractRenderState` bridge) |
 | Networking | `networking/{1.20.1,1.21.1,26}/` | `RecipeSync`, `PhysicsPosSync` (Server → Client sync across all 12 targets) & `NetworkingMixin` |
 | Waystones Generations | `versions/{legacy,requirement,shogi}/` | `legacy` (1.20.1 event, XP distance, menu sync & button), `requirement` (1.21.1 combined/item/distance mixins & tooltips), `shogi` (26.x `ItemCost`, distance/comparator/button mixins & tooltips) |
@@ -29,8 +29,8 @@
 | `26.2-neoforge` | 26.2 | NeoForge | `shogi` | 25 | Yes | No (not yet released) | NeoForge native |
 | `26.3-fabric` | 26.3 | Fabric | `shogi` | 25 | Yes | No | Mod Menu |
 | `26.3-neoforge` | 26.3 | NeoForge | `shogi` | 25 | Yes | No (not yet released) | NeoForge native |
-| `26.4-fabric` | 26.4 | Fabric | `shogi` | 25 | Yes | No | Mod Menu |
-| `26.4-neoforge` | 26.4 | NeoForge | `shogi` | 25 | Yes | No (not yet released) | NeoForge native |
+| `26.4.1-fabric` | 26.4.1 | Fabric | `shogi` | 25 | Yes | No | Mod Menu |
+| `26.4.1-neoforge` | 26.4.1 | NeoForge | `shogi` | 25 | Yes | No (not yet released) | NeoForge native |
 
 ## 3. Mixin Inventory (All Soft-Degraded via `required: false` + `MixinGuard`)
 

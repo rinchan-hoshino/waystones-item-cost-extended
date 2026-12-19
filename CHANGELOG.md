@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.8
+
+- **1.20.1 Waystone Button Dual-Cost UI Overlap Fix (Issue #4)**: Moved the custom item cost icon and count on `1.20.1` `WaystoneButton` from the right side (where it overlapped Waystones' distance text) to the left side after any XP level orb/`+` indicator (matching Waystones `1.21.1` / `26.x` `CombinedRequirementRenderer`). Extracted pure layout math into `LegacyWaystoneButtonLayout` with automatic compact overlay fallback for long button names or narrow buttons, and deferred the item hover tooltip while hovering Waystones' native XP icon zone (`mouseX <= x + 16`).
+- **Minecraft 26.4.1 Support**: Updated the `26.4` targets to `26.4.1` (`26.4.1-fabric` with Fabric API `0.170.0+26.4.1`, `26.4.1-neoforge` with NeoForge `26.4.1.3-beta`, against upstream `Waystones 26.4.0.1`, `Balm 26.4.0.3`, and `Shogi 26.4.0.2`).
+
 ## 2.1.7
 
 - Eliminated multi-minute server login stalls on large modpacks by keying the crafting denomination cache on `RecipeManager` (with automatic invalidation on `/reload`) instead of ephemeral `RecipeManager#getRecipes()` collection views.

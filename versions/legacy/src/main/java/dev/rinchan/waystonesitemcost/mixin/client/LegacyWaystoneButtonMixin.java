@@ -1,6 +1,7 @@
 package dev.rinchan.waystonesitemcost.mixin.client;
 
 import dev.rinchan.waystonesitemcost.MixinGuard;
+import dev.rinchan.waystonesitemcost.client.LegacyWaystoneButtonLayout;
 import dev.rinchan.waystonesitemcost.config.PaymentConfig;
 import dev.rinchan.waystonesitemcost.minecraft.PaymentTooltipHelper;
 import dev.rinchan.waystonesitemcost.payment.LegacyTeleportHandler;
@@ -22,6 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(WaystoneButton.class)
 public abstract class LegacyWaystoneButtonMixin {
     @Shadow @Final private IWaystone waystone;
+    @Shadow @Final private int xpLevelCost;
 
     @Inject(method = "renderWidget", at = @At("TAIL"))
     private void itemCostExtended$renderCustomCost(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
@@ -37,16 +39,33 @@ public abstract class LegacyWaystoneButtonMixin {
             var preview = LegacyTeleportHandler.preview(player, costs);
             boolean canPay = preview.status() == PaymentStatus.SUCCESS;
 
-            // Render compact item icon + count on the right side of the button
-            int iconX = self.getX() + self.getWidth() - 20;
-            int iconY = self.getY() + 2;
             var first = costs.get(0);
-            graphics.renderFakeItem(first.item(), iconX, iconY);
             String label = String.valueOf(first.count());
-            int color = canPay ? 0x55FF55 : 0xFF5555;
-            graphics.drawString(mc.font, label, iconX - mc.font.width(label) - 2, self.getY() + 6, color, true);
+            var layout = LegacyWaystoneButtonLayout.compute(
+                self.getX(),
+                self.getY(),
+                self.getWidth(),
+                self.getHeight(),
+                this.xpLevelCost,
+                mc.font.width("+"),
+                mc.font.width(label),
+                mc.font.width(self.getMessage())
+            );
 
-            if (self.isHoveredOrFocused() && PaymentConfig.showPaymentPreviewTooltip()) {
+            graphics.renderFakeItem(first.item(), layout.iconX(), layout.iconY());
+            int color = canPay ? 0x55FF55 : 0xFF5555;
+            if (layout.countOverlaid()) {
+                graphics.pose().pushPose();
+                graphics.pose().translate(0.0F, 0.0F, 200.0F);
+                graphics.drawString(mc.font, label, layout.countX(), layout.countY(), color, true);
+                graphics.pose().popPose();
+            } else {
+                graphics.drawString(mc.font, label, layout.countX(), layout.countY(), color, true);
+            }
+
+            if (self.isHoveredOrFocused()
+                && PaymentConfig.showPaymentPreviewTooltip()
+                && layout.shouldRenderItemTooltip(mouseX)) {
                 var tooltip = new ArrayList<Component>();
                 for (var cost : costs) {
                     tooltip.add(Component.translatable(

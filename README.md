@@ -43,7 +43,7 @@ warpRequirements = [
 ]
 ```
 
-### Minecraft 26.1.2 – 26.4 (Fabric & NeoForge)
+### Minecraft 26.1.2 – 26.4.1 (Fabric & NeoForge)
 ```toml
 warpRequirements = [
     "item_cost('minecraft:emerald', 3)"

@@ -146,7 +146,7 @@ def ensure_dependencies(profile: dict) -> None:
             continue
         print(f"  [dep] Downloading {target.name}...")
         req = urllib.request.Request(
-            dep["url"], headers={"User-Agent": "waystones-item-cost-extended-build/2.1.7"}
+            dep["url"], headers={"User-Agent": "waystones-item-cost-extended-build/2.1.8"}
         )
         with urllib.request.urlopen(req, timeout=60) as resp, target.open("wb") as out:
             shutil.copyfileobj(resp, out)
@@ -199,6 +199,8 @@ def run_logic_tests() -> None:
             "dev.rinchan.waystonesitemcost.payment.*",
             "--tests",
             "dev.rinchan.waystonesitemcost.physics.*",
+            "--tests",
+            "dev.rinchan.waystonesitemcost.client.*",
             *gradle_common_flags(),
         ],
         cwd=ROOT,
