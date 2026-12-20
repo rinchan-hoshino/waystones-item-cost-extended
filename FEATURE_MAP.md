@@ -1,10 +1,10 @@
-# Feature Map — Waystones Item Cost Extended 2.1.8
+# Feature Map — Waystones Item Cost Extended 2.1.9
 
 ## 1. Module & Package Architecture (`dev.rinchan.waystonesitemcost`)
 
 | Layer | Directory | Responsibility |
 |---|---|---|
-| Pure Payment Engine | `common/.../payment/` | `DenominatedPayment`, `CraftingDenominations` (weak-identity per-recipe-snapshot graph & denomination cache), `ChangeSlotPlanner`, `PaymentStatus`, `ItemPayment`, `CurrencyPayment`, `TickPreviewCache`, `ClientPaymentPreviewCache` |
+| Pure Payment Engine | `common/.../payment/` | `DenominatedPayment`, `CraftingDenominations` (weak-identity per-recipe-snapshot graph & denomination cache), `ChangeSlotPlanner`, `PaymentStatus`, `ItemPayment`, `CurrencyPayment`, `TickPreviewCache`, `ClientPaymentPreviewCache`, `LegacyTeleportRules` (1.20.1 `exemptWarpModes` & same-waystone eligibility) |
 | Physics Sub-World Resolver | `common/.../physics/` | `PhysicsPosCore` (pure distance/fallback kernel), `PhysicsModBridge` (zero-dep Sable & VS2 `MethodHandle` bridge), `PhysicsPosResolver` |
 | Configuration | `common/.../config/` | `SimpleToml`, `LegacyCostEntry`, `PaymentConfig` (TOML + hot-save), `WaystonesRuleDetector` |
 | Minecraft Helpers | `common/.../minecraft/`, `common/.../client/` | `RecipeCurrencies` (`RecipeManager`-keyed weak cache with reload invalidation), `PaymentTooltipHelper`, `MixinGuard`, `LegacyWaystoneButtonLayout` (pure 1.20.1 XP + item cost badge layout) |

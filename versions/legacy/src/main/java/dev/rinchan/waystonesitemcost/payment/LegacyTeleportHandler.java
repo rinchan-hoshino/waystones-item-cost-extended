@@ -11,6 +11,7 @@ import java.util.List;
 import net.blay09.mods.balm.api.Balm;
 import net.blay09.mods.waystones.api.IWaystone;
 import net.blay09.mods.waystones.api.WaystoneTeleportEvent;
+import net.blay09.mods.waystones.core.WarpMode;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -31,6 +32,22 @@ public final class LegacyTeleportHandler {
         if (registered) return;
         registered = true;
         Balm.getEvents().onEvent(WaystoneTeleportEvent.Pre.class, LegacyTeleportHandler::onPreTeleport);
+    }
+
+    public static boolean isFreeTeleport(WarpMode warpMode, IWaystone fromWaystone, IWaystone targetWaystone) {
+        return LegacyTeleportRules.isFreeTeleport(
+            warpMode != null ? warpMode.name() : null,
+            fromWaystone != null ? fromWaystone.getWaystoneUid() : null,
+            targetWaystone != null ? targetWaystone.getWaystoneUid() : null,
+            PaymentConfig.legacyExemptWarpModes()
+        );
+    }
+
+    public static List<ResolvedCost> resolveCosts(Player player, IWaystone target, WarpMode warpMode, IWaystone fromWaystone) {
+        if (isFreeTeleport(warpMode, fromWaystone, target)) {
+            return List.of();
+        }
+        return resolveCosts(player, target);
     }
 
     public static List<ResolvedCost> resolveCosts(Player player, IWaystone target) {
@@ -69,6 +86,9 @@ public final class LegacyTeleportHandler {
             if (!PaymentConfig.legacyEnableCustomItemCosts()) return;
             var context = event.getContext();
             if (!(context.getEntity() instanceof Player player)) return;
+            if (isFreeTeleport(context.getWarpMode(), context.getFromWaystone(), context.getTargetWaystone())) {
+                return;
+            }
             if (player.getAbilities().instabuild) {
                 if (PaymentConfig.legacyWaiveVanillaXpCost()) event.setXpCost(0);
                 return;

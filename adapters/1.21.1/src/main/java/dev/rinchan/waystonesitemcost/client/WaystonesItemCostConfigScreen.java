@@ -85,7 +85,8 @@ public final class WaystonesItemCostConfigScreen extends Screen {
             fixPhysicsShipDistance,
             existing.legacyEnableCustomItemCosts(),
             existing.legacyWaiveVanillaXpCost(),
-            existing.legacyItemCosts()
+            existing.legacyItemCosts(),
+            existing.legacyExemptWarpModes()
         ));
         onClose();
     }

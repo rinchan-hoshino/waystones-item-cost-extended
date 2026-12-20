@@ -9,9 +9,12 @@ import dev.rinchan.waystonesitemcost.payment.PaymentStatus;
 import java.util.ArrayList;
 import net.blay09.mods.waystones.api.IWaystone;
 import net.blay09.mods.waystones.client.gui.widget.WaystoneButton;
+import net.blay09.mods.waystones.core.WarpMode;
+import net.blay09.mods.waystones.menu.WaystoneSelectionMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -32,7 +35,17 @@ public abstract class LegacyWaystoneButtonMixin {
             Minecraft mc = Minecraft.getInstance();
             var player = mc.player;
             if (player == null || waystone == null) return;
-            var costs = LegacyTeleportHandler.resolveCosts(player, waystone);
+            WarpMode warpMode = null;
+            IWaystone fromWaystone = null;
+            if (mc.screen instanceof AbstractContainerScreen<?> containerScreen
+                && containerScreen.getMenu() instanceof WaystoneSelectionMenu menu) {
+                warpMode = menu.getWarpMode();
+                fromWaystone = menu.getWaystoneFrom();
+            } else if (player.containerMenu instanceof WaystoneSelectionMenu menu) {
+                warpMode = menu.getWarpMode();
+                fromWaystone = menu.getWaystoneFrom();
+            }
+            var costs = LegacyTeleportHandler.resolveCosts(player, waystone, warpMode, fromWaystone);
             if (costs.isEmpty()) return;
 
             var self = (WaystoneButton) (Object) this;

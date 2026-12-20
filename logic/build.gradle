@@ -18,6 +18,7 @@ sourceSets.main.java {
     include 'dev/rinchan/waystonesitemcost/payment/PaymentStatus.java'
     include 'dev/rinchan/waystonesitemcost/payment/ChangeSlotPlanner.java'
     include 'dev/rinchan/waystonesitemcost/payment/TickPreviewCache.java'
+    include 'dev/rinchan/waystonesitemcost/payment/LegacyTeleportRules.java'
     include 'dev/rinchan/waystonesitemcost/config/SimpleToml.java'
     include 'dev/rinchan/waystonesitemcost/config/LegacyCostEntry.java'
     include 'dev/rinchan/waystonesitemcost/config/PaymentConfig.java'

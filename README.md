@@ -65,8 +65,14 @@ waiveVanillaXpCost = true
 itemCosts = [
     "minecraft:emerald,1,0,0"
 ]
+exemptWarpModes = [
+    "WARP_SCROLL",
+    "RETURN_SCROLL",
+    "BOUND_SCROLL",
+    "CUSTOM"
+]
 ```
-Format: `"item_id,base_count,per_km_extra,cross_dim_extra"`.
+Format: `"item_id,base_count,per_km_extra,cross_dim_extra"`. Scrolls and `CUSTOM` warps are exempt by default; set `exemptWarpModes = []` to charge scrolls as well.
 
 ![In-Game Config Screen](docs/screenshots/03-config-screen.png)
 
@@ -85,6 +91,7 @@ Editable in-game via **Mod Menu** (Fabric) or **Mods → Config** (Forge / NeoFo
 | `[legacy_1_20_1].enableCustomItemCosts` | `false` | *(1.20.1 only)* Enable custom item fees on Waystones 14.1.x. |
 | `[legacy_1_20_1].waiveVanillaXpCost` | `false` | *(1.20.1 only)* Waive vanilla XP costs when custom item fees are enabled. |
 | `[legacy_1_20_1].itemCosts` | `["minecraft:emerald,1,0,0"]` | *(1.20.1 only)* List of `"item_id,base,per_km,cross_dim"` cost rules. |
+| `[legacy_1_20_1].exemptWarpModes` | `["WARP_SCROLL", "RETURN_SCROLL", "BOUND_SCROLL", "CUSTOM"]` | *(1.20.1 only)* Case-insensitive `WarpMode` names exempt from custom item costs (`[]` charges scrolls too). |
 
 ---
 

@@ -22,6 +22,10 @@ final class SimpleTomlConfigTest {
         assertFalse(defaults.legacyWaiveVanillaXpCost());
         assertEquals(1, defaults.legacyItemCosts().size());
         assertEquals("minecraft:emerald", defaults.legacyItemCosts().get(0).itemId());
+        assertEquals(
+            List.of("WARP_SCROLL", "RETURN_SCROLL", "BOUND_SCROLL", "CUSTOM"),
+            defaults.legacyExemptWarpModes()
+        );
     }
 
     @Test
@@ -36,11 +40,32 @@ final class SimpleTomlConfigTest {
             List.of(
                 new LegacyCostEntry("minecraft:emerald", 2, 1, 3),
                 new LegacyCostEntry("minecraft:ender_pearl", 1, 0, 1)
-            )
+            ),
+            List.of("WARP_SCROLL", "WARP_STONE")
         );
         String rendered = PaymentConfig.renderToml(original);
+        assertTrue(rendered.contains("exemptWarpModes = ["));
+        assertTrue(rendered.contains("PORTSTONE_TO_WAYSTONE"));
         var parsed = PaymentConfig.parseToml(rendered);
         assertEquals(original, parsed);
+    }
+
+    @Test
+    void emptyExemptWarpModesRoundTripsAsEmptyWhileMissingKeyUsesDefaults() {
+        String emptyListToml = """
+            [legacy_1_20_1]
+            enableCustomItemCosts = true
+            exemptWarpModes = []
+            """;
+        var parsedEmpty = PaymentConfig.parseToml(emptyListToml);
+        assertTrue(parsedEmpty.legacyExemptWarpModes().isEmpty());
+
+        String missingKeyToml = """
+            [legacy_1_20_1]
+            enableCustomItemCosts = true
+            """;
+        var parsedMissing = PaymentConfig.parseToml(missingKeyToml);
+        assertEquals(PaymentConfig.DEFAULT_LEGACY_EXEMPT_WARP_MODES, parsedMissing.legacyExemptWarpModes());
     }
 
     @Test
@@ -60,7 +85,16 @@ final class SimpleTomlConfigTest {
         assertTrue(Files.exists(tempDir.resolve(PaymentConfig.LEGACY_BACKUP_FILENAME)));
 
         // Hot-save updates immediately
-        PaymentConfig.save(new PaymentConfig.Data(true, false, true, false, false, false, loaded.legacyItemCosts()));
+        PaymentConfig.save(new PaymentConfig.Data(
+            true,
+            false,
+            true,
+            false,
+            false,
+            false,
+            loaded.legacyItemCosts(),
+            loaded.legacyExemptWarpModes()
+        ));
         assertTrue(PaymentConfig.recipePayments());
         assertFalse(PaymentConfig.searchNestedContainers());
         assertFalse(PaymentConfig.fixPhysicsShipDistance());

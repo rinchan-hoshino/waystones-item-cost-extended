@@ -17,6 +17,12 @@ public final class PaymentConfig {
     public static final String TOML_FILENAME = "waystones-item-cost-extended.toml";
     public static final String LEGACY_PROPERTIES_FILENAME = "waystones-item-cost-extended.properties";
     public static final String LEGACY_BACKUP_FILENAME = "waystones-item-cost-extended.properties.bak";
+    public static final List<String> DEFAULT_LEGACY_EXEMPT_WARP_MODES = List.of(
+        "WARP_SCROLL",
+        "RETURN_SCROLL",
+        "BOUND_SCROLL",
+        "CUSTOM"
+    );
 
     private static volatile Path configDir = Path.of("config");
     private static volatile Data current;
@@ -31,7 +37,8 @@ public final class PaymentConfig {
         boolean fixPhysicsShipDistance,
         boolean legacyEnableCustomItemCosts,
         boolean legacyWaiveVanillaXpCost,
-        List<LegacyCostEntry> legacyItemCosts
+        List<LegacyCostEntry> legacyItemCosts,
+        List<String> legacyExemptWarpModes
     ) {
         public static Data defaults() {
             return new Data(
@@ -41,7 +48,8 @@ public final class PaymentConfig {
                 true,
                 false,
                 false,
-                List.of(new LegacyCostEntry("minecraft:emerald", 1, 0, 0))
+                List.of(new LegacyCostEntry("minecraft:emerald", 1, 0, 0)),
+                DEFAULT_LEGACY_EXEMPT_WARP_MODES
             );
         }
     }
@@ -103,6 +111,10 @@ public final class PaymentConfig {
         return get().legacyItemCosts();
     }
 
+    public static List<String> legacyExemptWarpModes() {
+        return get().legacyExemptWarpModes();
+    }
+
     private static Data loadOrMigrate(Path dir) {
         Path tomlPath = dir.resolve(TOML_FILENAME);
         Path legacyPropsPath = dir.resolve(LEGACY_PROPERTIES_FILENAME);
@@ -125,7 +137,8 @@ public final class PaymentConfig {
                     defaults.fixPhysicsShipDistance(),
                     defaults.legacyEnableCustomItemCosts(),
                     defaults.legacyWaiveVanillaXpCost(),
-                    defaults.legacyItemCosts()
+                    defaults.legacyItemCosts(),
+                    defaults.legacyExemptWarpModes()
                 );
                 writeToml(tomlPath, migrated);
                 Path backupPath = dir.resolve(LEGACY_BACKUP_FILENAME);
@@ -160,12 +173,35 @@ public final class PaymentConfig {
         } else {
             entries = defaults.legacyItemCosts();
         }
-        return new Data(recipePayments, searchNested, showTooltip, fixPhysics, legacyEnable, legacyWaiveXp, entries);
+
+        List<String> exemptWarpModes;
+        if (toml.contains("legacy_1_20_1.exemptWarpModes")) {
+            var rawModes = toml.getStringList("legacy_1_20_1.exemptWarpModes", List.of());
+            var parsedModes = new ArrayList<String>();
+            for (var mode : rawModes) {
+                if (mode != null && !mode.isBlank()) {
+                    parsedModes.add(mode.trim());
+                }
+            }
+            exemptWarpModes = List.copyOf(parsedModes);
+        } else {
+            exemptWarpModes = defaults.legacyExemptWarpModes();
+        }
+        return new Data(
+            recipePayments,
+            searchNested,
+            showTooltip,
+            fixPhysics,
+            legacyEnable,
+            legacyWaiveXp,
+            entries,
+            exemptWarpModes
+        );
     }
 
     public static String renderToml(Data data) {
         var sb = new StringBuilder();
-        sb.append("# Waystones Item Cost Extended 2.1.2 Configuration\n");
+        sb.append("# Waystones Item Cost Extended Configuration\n");
         sb.append("# Changes saved via the in-game config screen take effect immediately.\n\n");
         sb.append("# Allow items linked by reversible lossless crafting recipes (e.g. nugget <-> ingot <-> block)\n");
         sb.append("# to pay item costs with automatic greedy high-denomination change.\n");
@@ -193,6 +229,21 @@ public final class PaymentConfig {
             for (int i = 0; i < data.legacyItemCosts().size(); i++) {
                 sb.append("    ").append(SimpleToml.quote(data.legacyItemCosts().get(i).serialize()));
                 if (i + 1 < data.legacyItemCosts().size()) sb.append(",");
+                sb.append("\n");
+            }
+        }
+        sb.append("]\n");
+        sb.append("# Warp modes exempt from custom item costs (case-insensitive).\n");
+        sb.append("# Available WarpMode names: WARP_SCROLL, RETURN_SCROLL, BOUND_SCROLL, CUSTOM,\n");
+        sb.append("# INVENTORY_BUTTON, WARP_STONE, WAYSTONE_TO_WAYSTONE, SHARESTONE_TO_SHARESTONE,\n");
+        sb.append("# WARP_PLATE, PORTSTONE_TO_WAYSTONE.\n");
+        sb.append("# Set to [] to charge custom item costs for scrolls as well.\n");
+        sb.append("exemptWarpModes = [");
+        if (!data.legacyExemptWarpModes().isEmpty()) {
+            sb.append("\n");
+            for (int i = 0; i < data.legacyExemptWarpModes().size(); i++) {
+                sb.append("    ").append(SimpleToml.quote(data.legacyExemptWarpModes().get(i)));
+                if (i + 1 < data.legacyExemptWarpModes().size()) sb.append(",");
                 sb.append("\n");
             }
         }

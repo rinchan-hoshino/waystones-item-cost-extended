@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.9
+
+- **1.20.1 Scroll & Same-Waystone Custom Item Cost Fix (Issue #4)**:
+  - Added configurable `[legacy_1_20_1].exemptWarpModes` in `waystones-item-cost-extended.toml` (default: `["WARP_SCROLL", "RETURN_SCROLL", "BOUND_SCROLL", "CUSTOM"]`, case-insensitive; set to `[]` to charge scrolls as well), matching upstream Waystones `14.1.x` where scroll and custom warps have `0.0` XP cost multiplier.
+  - Skipped custom item costs on same-waystone teleports (`fromWaystone == targetWaystone`).
+  - Unified server-side `LegacyTeleportHandler` and client-side `LegacyWaystoneButtonMixin` (reading `WaystoneSelectionMenu#getWarpMode` and `#getWaystoneFrom`) via `LegacyTeleportRules` so exempt warp modes and same-waystone entries hide both item cost icons/counts and item cost tooltips.
+
 ## 2.1.8
 
 - **1.20.1 Waystone Button Dual-Cost UI Overlap Fix (Issue #4)**: Moved the custom item cost icon and count on `1.20.1` `WaystoneButton` from the right side (where it overlapped Waystones' distance text) to the left side after any XP level orb/`+` indicator (matching Waystones `1.21.1` / `26.x` `CombinedRequirementRenderer`). Extracted pure layout math into `LegacyWaystoneButtonLayout` with automatic compact overlay fallback for long button names or narrow buttons, and deferred the item hover tooltip while hovering Waystones' native XP icon zone (`mouseX <= x + 16`).
